@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>整備工場ノート</title>
+<style>
+:root{
+  --bg:#eef6ff; --bg2:#fff7e8; --card:#ffffff; --card2:#f4f9ff;
+  --ink:#17324f; --sub:#5b7186; --line:#cfe2f2;
+  --blue:#1479d6; --blue-d:#0b5cab; --sky:#dff1ff;
+  --orange:#f5821f; --orange-bg:#fff0df;
+  --green:#1d9e62; --green-bg:#e2f7ec;
+  --red:#dd3b3b; --red-bg:#ffe7e7;
+  --yellow:#b97d00; --yellow-bg:#fff3cf;
+  --purple:#7a4fd0; --purple-bg:#f0e8ff;
+  --shadow:0 3px 14px rgba(20,80,140,.13);
+  --radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#101c29; --bg2:#16222f; --card:#1b2b3d; --card2:#213447;
+  --ink:#eaf4ff; --sub:#a9c0d6; --line:#35506c;
+  --blue:#3ea0f2; --blue-d:#7cc2ff; --sky:#24425f;
+  --orange:#ffa04d; --orange-bg:#3d2c17;
+  --green:#4ade93; --green-bg:#173a2a;
+  --red:#ff8080; --red-bg:#402222;
+  --yellow:#ffd35c; --yellow-bg:#3d3413;
+  --purple:#c4a6ff; --purple-bg:#30234d;
+  --shadow:0 3px 14px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  font-size:18px; line-height:1.55;
+  background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 900px,var(--bg) 1600px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:48px}
+.wrap{max-width:1500px;margin:0 auto;padding:14px 18px 60px}
+/* ===== 上のバー ===== */
+.topbar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:3px solid var(--blue);box-shadow:var(--shadow)}
+.topbar-in{max-width:1500px;margin:0 auto;padding:8px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-size:24px;font-weight:900;letter-spacing:.02em;margin-right:6px}
+.brand .wrench{font-size:28px}
+.brand small{display:block;font-size:13px;color:var(--sub);font-weight:700}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.saved{font-size:14px;color:var(--green);font-weight:800}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 18px;font-weight:800;font-size:17px;min-height:52px}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.btn.small{min-height:44px;padding:6px 14px;font-size:15px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+nav{display:flex;flex-wrap:wrap;gap:6px;max-width:1500px;margin:0 auto;padding:0 18px 10px}
+nav button{flex:1 1 auto;border:2px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 4px;font-weight:900;font-size:16px;min-height:58px;white-space:nowrap}
+nav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+nav button .badge{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:14px;min-width:26px;padding:0 7px;margin-left:5px;vertical-align:2px}
+nav button.on .badge{background:#fff;color:var(--red)}
+/* ===== 共通 ===== */
+.view{display:none}
+.view.on{display:block}
+h1{font-size:34px;margin:14px 0 4px;line-height:1.3}
+h2{font-size:26px;margin:22px 0 10px}
+h3{font-size:21px;margin:14px 0 8px}
+.lead{color:var(--sub);font-size:18px;margin:0 0 14px;font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.comment{background:var(--yellow-bg);border:2px dashed var(--yellow);border-radius:14px;padding:12px 16px;font-weight:800;font-size:19px;margin:12px 0}
+.sample-banner{background:var(--purple-bg);border:2px solid var(--purple);border-radius:14px;padding:12px 16px;font-weight:800;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.sample-tag{background:var(--purple);color:#fff;font-size:13px;font-weight:900;border-radius:7px;padding:1px 8px;vertical-align:2px}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:900;font-size:15px}
+.pill.blue{background:var(--sky);color:var(--blue-d)} .pill.orange{background:var(--orange-bg);color:var(--orange)}
+.pill.green{background:var(--green-bg);color:var(--green)} .pill.red{background:var(--red-bg);color:var(--red)}
+.pill.yellow{background:var(--yellow-bg);color:var(--yellow)} .pill.gray{background:var(--card2);color:var(--sub);border:1px solid var(--line)}
+.muted{color:var(--sub)} .small{font-size:15px} .big{font-size:22px;font-weight:900}
+.money{font-variant-numeric:tabular-nums;font-weight:900}
+.empty{border:3px dashed var(--line);border-radius:var(--radius);padding:26px;text-align:center;color:var(--sub);font-weight:800;font-size:19px;background:var(--card)}
+label.f{display:block;font-weight:900;margin:10px 0 4px;font-size:17px}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=search],select,textarea{
+  width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font-size:19px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--sky);border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0}
+.chip{border:2.5px solid var(--line);background:var(--card);border-radius:999px;padding:11px 18px;font-weight:900;font-size:18px;min-height:54px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.orange.on{background:var(--orange);border-color:var(--orange)}
+.chip.green.on{background:var(--green);border-color:var(--green)}
+.chip.red.on{background:var(--red);border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+details{border:2px solid var(--line);border-radius:14px;padding:10px 16px;background:var(--card);margin:10px 0}
+summary{font-weight:900;font-size:19px;cursor:pointer;padding:8px 0;min-height:44px}
+/* ===== ホーム ===== */
+.big-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.big-action{border:none;border-radius:22px;padding:24px 14px;color:#fff;text-align:center;box-shadow:var(--shadow);min-height:150px}
+.big-action .icon{font-size:52px;display:block;line-height:1.15}
+.big-action .t{font-size:27px;font-weight:900;display:block;line-height:1.3}
+.big-action .s{font-size:15px;font-weight:700;opacity:.95;display:block;margin-top:4px}
+.ba-blue{background:linear-gradient(145deg,#1b8bf0,#0b5cab)} .ba-orange{background:linear-gradient(145deg,#ff9a33,#e56b00)}
+.ba-green{background:linear-gradient(145deg,#27bd76,#128a4e)} .ba-purple{background:linear-gradient(145deg,#9668e8,#6535c4)}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat .n{font-size:44px;font-weight:900;line-height:1.1}
+.stat .l{font-weight:900;color:var(--sub)}
+.stat.warn{border-color:var(--orange);background:var(--orange-bg)} .stat.bad{border-color:var(--red);background:var(--red-bg)}
+.mini-list{display:grid;gap:9px}
+.mini{border:2px solid var(--line);border-radius:13px;padding:10px 13px;background:var(--card2);cursor:pointer;text-align:left;width:100%}
+.mini:hover{border-color:var(--blue)}
+.mini .who{font-weight:900;font-size:19px}
+/* ===== 伝票カード ===== */
+.job{background:var(--card);border:2.5px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.job.st-作業中{border-color:var(--orange)} .job.st-部品待ち{border-color:var(--red)}
+.job.st-完了{border-color:var(--green)} .job.st-納車済み{opacity:.72}
+.job-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.job-head .who{font-size:25px;font-weight:900}
+.job-head .car{font-size:19px;font-weight:800;color:var(--blue-d)}
+.plate{background:var(--ink);color:var(--card);border-radius:8px;padding:2px 12px;font-weight:900;letter-spacing:.06em}
+.status-row{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 4px}
+.status-row button{flex:1 1 96px;border:2.5px solid var(--line);background:var(--card2);border-radius:12px;font-weight:900;font-size:17px;padding:10px 4px;min-height:54px}
+.status-row button.on[data-st="受付"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.status-row button.on[data-st="作業中"]{background:var(--orange);color:#fff;border-color:var(--orange)}
+.status-row button.on[data-st="部品待ち"]{background:var(--red);color:#fff;border-color:var(--red)}
+.status-row button.on[data-st="完了"]{background:var(--green);color:#fff;border-color:var(--green)}
+.status-row button.on[data-st="納車済み"]{background:var(--sub);color:#fff;border-color:var(--sub)}
+/* ===== お会計 ===== */
+.item-row{display:grid;grid-template-columns:110px 1fr 92px 130px 120px 52px;gap:8px;align-items:center;margin:8px 0}
+.item-row input,.item-row select{padding:9px 10px;font-size:18px}
+.totals{font-size:21px;font-weight:800}
+.totals .grand{font-size:36px;font-weight:900;color:var(--blue-d)}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px}
+.preset{border:2px solid var(--line);background:var(--card2);border-radius:13px;padding:11px 13px;text-align:left;font-weight:800;min-height:64px}
+.preset:hover{border-color:var(--blue)}
+.preset .p{color:var(--blue-d);font-weight:900}
+/* ===== 車検 ===== */
+.insp{border-left:14px solid var(--green)}
+.insp.soon60{border-left-color:var(--yellow)} .insp.soon30{border-left-color:var(--orange)}
+.insp.soon14,.insp.over{border-left-color:var(--red);background:var(--red-bg)}
+.days{font-size:30px;font-weight:900}
+/* ===== 売上バー ===== */
+.bars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px}
+.bar-col{flex:1;text-align:center;min-width:0}
+.bar{border-radius:10px 10px 0 0;background:linear-gradient(180deg,#35a2f5,var(--blue-d));margin:0 auto;width:78%;min-height:5px}
+.bar.today{background:linear-gradient(180deg,#ffb03a,var(--orange))}
+.bar-v{font-size:14px;font-weight:900;word-break:break-all}
+.bar-l{font-size:14px;color:var(--sub);font-weight:800}
+/* ===== モーダル・トースト ===== */
+.overlay{position:fixed;inset:0;background:rgba(10,30,50,.55);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto}
+.overlay.on{display:flex}
+.sheet{background:var(--card);border-radius:22px;padding:22px;width:min(880px,100%);margin:auto;box-shadow:0 12px 50px rgba(0,0,0,.35)}
+.steps{display:flex;gap:8px;margin:12px 0}
+.steps div{flex:1;text-align:center;border-radius:12px;padding:10px 4px;font-weight:900;background:var(--card2);border:2px solid var(--line);color:var(--sub)}
+.steps div.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps div.done{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:120;background:var(--ink);color:var(--card);border-radius:16px;padding:14px 20px;font-weight:900;font-size:19px;display:none;gap:14px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:94vw;flex-wrap:wrap;justify-content:center}
+#toast.on{display:flex}
+#toast button{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-weight:900;min-height:48px}
+.stock-btn{width:58px;height:58px;border-radius:14px;border:2.5px solid var(--line);background:var(--card2);font-size:28px;font-weight:900}
+.guide-num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-size:23px;font-weight:900;flex:none}
+.qbtn{width:100%;text-align:left;border:2.5px solid var(--line);background:var(--card);border-radius:16px;padding:16px;font-size:21px;font-weight:900;min-height:74px}
+.qbtn:hover{border-color:var(--blue)}
+/* ===== 印刷シート ===== */
+#printOverlay .sheet{width:min(820px,100%)}
+.paper{background:#fff;color:#111;border:1px solid #bbb;padding:34px;font-size:16px}
+.paper h2{text-align:center;letter-spacing:.5em;font-size:28px;margin:0 0 18px}
+.paper table{width:100%;border-collapse:collapse;margin:14px 0}
+.paper th,.paper td{border:1px solid #888;padding:8px 10px;text-align:left}
+.paper td.r,.paper th.r{text-align:right}
+.paper .grand-line{font-size:24px;font-weight:900;border-bottom:3px double #111;display:inline-block;padding:2px 18px}
+@media print{
+  body{background:#fff}
+  .topbar,.wrap,#toast,.overlay{display:none!important}
+  #printOverlay{display:block!important;position:static;padding:0;overflow:visible;background:none}
+  #printOverlay .sheet{box-shadow:none;padding:0;width:100%}
+  #printOverlay .no-print{display:none!important}
+  .paper{border:none;padding:8mm}
+  @page{size:A4;margin:10mm}
+}
+/* ===== スマホ ===== */
+@media(max-width:1023px){
+  .g4,.g5{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(2,1fr)}
+  .big-actions{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:680px){
+  body{font-size:17px} .wrap{padding:10px 10px 50px}
+  h1{font-size:27px} h2{font-size:23px}
+  .g2,.g3{grid-template-columns:1fr}
+  .brand{font-size:20px} nav{padding:0 10px 8px} nav button{font-size:16px;min-height:52px;flex:1 1 30%}
+  .big-action{min-height:128px;padding:16px 8px}.big-action .icon{font-size:40px}.big-action .t{font-size:22px}
+  .stat .n{font-size:34px}
+  .item-row{grid-template-columns:1fr 1fr;grid-template-areas:"kind kind" "name name" "qty price" "amt del"}
+  .item-row .k{grid-area:kind}.item-row .nm{grid-area:name}.item-row .q{grid-area:qty}
+  .item-row .pr{grid-area:price}.item-row .am{grid-area:amt}.item-row .dl{grid-area:del}
+  .paper{padding:16px;font-size:14px}
+  .sheet{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="wrench">🔧</span> 整備工場ノート<small id="todayLabel"></small></div>
+    <div class="top-actions">
+      <span class="saved" id="savedLabel"></span>
+      <button class="btn small" id="undoBtn" onclick="undoLast()">↩ ひとつ戻す</button>
+      <button class="btn small" id="themeBtn" onclick="toggleTheme()">🌙 暗くする</button>
+    </div>
+  </div>
+  <nav id="mainNav"></nav>
+</header>
+
+<main class="wrap">
+  <div id="sampleBanner"></div>
+
+  <!-- ホーム -->
+  <section class="view" id="view-home"></section>
+  <!-- 伝票 -->
+  <section class="view" id="view-jobs"></section>
+  <!-- お会計 -->
+  <section class="view" id="view-billing"></section>
+  <!-- お客さん・車 -->
+  <section class="view" id="view-customers"></section>
+  <!-- 車検・定期 -->
+  <section class="view" id="view-inspection"></section>
+  <!-- 部品・在庫 -->
+  <section class="view" id="view-parts"></section>
+  <!-- 代車・預かり -->
+  <section class="view" id="view-loaner"></section>
+  <!-- 売上 -->
+  <section class="view" id="view-sales"></section>
+  <!-- 連絡先 -->
+  <section class="view" id="view-contacts"></section>
+  <!-- 困ったとき・使い方・バックアップ -->
+  <section class="view" id="view-help"></section>
+</main>
+
+<!-- 受付ウィザード -->
+<div class="overlay" id="wizardOverlay"><div class="sheet" id="wizardSheet"></div></div>
+<!-- 伝票の直し -->
+<div class="overlay" id="editOverlay"><div class="sheet" id="editSheet"></div></div>
+<!-- 確認 -->
+<div class="overlay" id="confirmOverlay"><div class="sheet" style="width:min(560px,100%)">
+  <h2 id="confirmTitle" style="margin-top:0"></h2>
+  <p id="confirmText" style="font-size:20px;font-weight:700"></p>
+  <div class="row" style="margin-top:18px">
+    <button class="btn primary" style="flex:1" id="confirmYes">はい、やる</button>
+    <button class="btn" style="flex:1" onclick="closeConfirm()">やめておく</button>
+  </div>
+</div></div>
+<!-- 印刷 -->
+<div class="overlay" id="printOverlay"><div class="sheet">
+  <div class="row between no-print" style="margin-bottom:12px">
+    <span class="big">🖨 印刷する紙の見本です</span>
+    <span class="row">
+      <button class="btn" onclick="document.getElementById('printOverlay').classList.remove('on')">閉じる</button>
+    </span>
+  </div>
+  <p class="no-print" style="margin:0 0 10px;font-weight:900;font-size:19px">🖨 印刷するには、キーボードの <b>Ctrl + P</b>（Macは ⌘ + P）を押してください。A4の紙にちょうど収まります。</p>
+  <div class="paper" id="printPaper"></div>
+</div></div>
+
+<div id="toast"><span id="toastText"></span><button onclick="undoLast()">↩ 取り消す</button></div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<script>
+"use strict";
+/* ================= 基本 ================= */
+var LS_KEY = "seibi-note-v1";
+var MENUS = [
+  {name:"車検",icon:"🚗",labor:25000},{name:"オイル交換",icon:"🛢",labor:1000},
+  {name:"タイヤ交換",icon:"🛞",labor:4000},{name:"ブレーキ",icon:"🛑",labor:6000},
+  {name:"異音・点検",icon:"👂",labor:3000},{name:"エアコン",icon:"❄️",labor:5000},
+  {name:"バッテリー",icon:"🔋",labor:1500},{name:"板金・塗装",icon:"🎨",labor:0},
+  {name:"12か月点検",icon:"🔍",labor:8000},{name:"パンク修理",icon:"📌",labor:2000},
+  {name:"電球・ワイパー",icon:"💡",labor:800},{name:"その他",icon:"🔧",labor:0}
+];
+var STATUSES = ["受付","作業中","部品待ち","完了","納車済み"];
+var LABOR_PRESETS = [
+  ["車検整備一式",25000],["12か月点検",8000],["オイル交換の工賃",1000],["タイヤ交換（4本）",4000],
+  ["タイヤ組み替え（1本）",1500],["ブレーキパッド交換",6000],["バッテリー交換の工賃",1500],
+  ["エアコンガス補充",5000],["パンク修理",2000],["ワイパー交換",500],["電球交換",1000],["故障の点検・診断",3000]
+];
+var PART_PRESETS = [
+  ["エンジンオイル（1L）",800],["オイルフィルター",1200],["バッテリー",12000],["ブレーキパッド",8000],
+  ["ワイパーゴム",800],["エアフィルター",2500],["タイヤ（1本）",9000],["クーラント",2000],
+  ["ブレーキフルード",1500],["スパークプラグ",1800]
+];
+var CAR_SUGGEST = ["軽トラ","軽バン","ワゴンR","タント","N-BOX","ムーヴ","アルト","ミラ","ハイゼット","キャリイ","プリウス","アクア","フィット","フリード","セレナ","ノート","デイズ","ルークス","ジムニー","ハスラー","サクシード","プロボックス","ハイエース","キャラバン"];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function pad(n){return (n<10?"0":"")+n}
+function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function todayStr(){return dstr(new Date())}
+function addDays(base,n){var d=new Date(base+"T00:00:00");d.setDate(d.getDate()+n);return dstr(d)}
+function daysUntil(dateStr){if(!dateStr)return null;var a=new Date(todayStr()+"T00:00:00"),b=new Date(dateStr+"T00:00:00");return Math.round((b-a)/86400000)}
+var YOUBI=["日","月","火","水","木","金","土"];
+function fmtDate(s){if(!s)return "—";var d=new Date(s+"T00:00:00");return (d.getMonth()+1)+"月"+d.getDate()+"日（"+YOUBI[d.getDay()]+"）"}
+function fmtDateY(s){if(!s)return "—";var d=new Date(s+"T00:00:00");return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+YOUBI[d.getDay()]+"）"}
+function yen(n){return "¥"+Math.round(n||0).toLocaleString("ja-JP")}
+function num(v){var n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isNaN(n)?0:n}
+
+/* ================= データ ================= */
+function emptyState(){
+  return {jobs:[],vehicles:[],parts:[],orders:[],loaners:[],
+    settings:{shop:"○○自動車整備工場",shopTel:"",shopAddr:"",taxRate:10,theme:"light"}};
+}
+function mkJob(o){
+  var items=(o.menus||[]).map(function(m){
+    var f=MENUS.filter(function(x){return x.name===m})[0];
+    return {name:m==="その他"?"作業工賃":m+"の工賃",kind:"工賃",qty:1,price:f?f.labor:0};
+  });
+  return {id:uid(),date:o.date||todayStr(),customer:o.customer||"",phone:o.phone||"",car:o.car||"",
+    plate:o.plate||"",mileage:o.mileage||"",menus:o.menus||[],symptom:o.symptom||"",
+    status:o.status||"受付",dueDate:o.dueDate||"",items:o.items||items,
+    paid:!!o.paid,paidDate:o.paidDate||"",payMethod:o.payMethod||"",note:o.note||"",sample:!!o.sample};
+}
+function seedSample(){
+  var s=emptyState(), t=todayStr();
+  s.jobs=[
+    mkJob({sample:true,date:t,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",menus:["オイル交換"],symptom:"ついでにタイヤの空気も見てほしい",status:"作業中",dueDate:t}),
+    mkJob({sample:true,date:t,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",menus:["車検"],symptom:"車検。代車を貸し出し中",status:"受付",dueDate:addDays(t,2)}),
+    mkJob({sample:true,date:addDays(t,-1),customer:"鈴木さん（見本）",phone:"090-0000-3333",car:"プリウス",plate:"〇〇 300 う 90-12",mileage:"121,800",menus:["ブレーキ","異音・点検"],symptom:"ブレーキを踏むとキーキー鳴る",status:"部品待ち",dueDate:addDays(t,1),note:"ブレーキパッド注文済み。明日の午前中に届く予定"}),
+    mkJob({sample:true,date:addDays(t,-2),customer:"高橋さん（見本）",phone:"090-0000-4444",car:"タント",plate:"〇〇 580 え 34-56",mileage:"68,050",menus:["バッテリー"],symptom:"朝、エンジンのかかりが悪い",status:"完了",dueDate:t,
+      items:[{name:"バッテリー",kind:"部品",qty:1,price:12800},{name:"バッテリー交換の工賃",kind:"工賃",qty:1,price:1500}]}),
+    mkJob({sample:true,date:addDays(t,-3),customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",menus:["タイヤ交換"],symptom:"スタッドレスに交換。夏タイヤは預かり",status:"納車済み",paid:false,dueDate:addDays(t,-3)}),
+    mkJob({sample:true,date:addDays(t,-5),customer:"伊藤さん（見本）",phone:"090-0000-6666",car:"ハイゼット",plate:"〇〇 480 か 11-22",mileage:"142,300",menus:["車検"],symptom:"車検一式",status:"納車済み",paid:true,paidDate:addDays(t,-4),payMethod:"現金",
+      items:[{name:"車検整備一式",kind:"工賃",qty:1,price:25000},{name:"エンジンオイル（3L）",kind:"部品",qty:3,price:800},{name:"オイルフィルター",kind:"部品",qty:1,price:1200},{name:"ブレーキフルード",kind:"部品",qty:1,price:1500}]}),
+    mkJob({sample:true,date:addDays(t,-6),customer:"渡辺さん（見本）",phone:"090-0000-7777",car:"アクア",plate:"〇〇 300 き 33-44",mileage:"74,120",menus:["オイル交換","電球・ワイパー"],symptom:"オイルとワイパーゴム",status:"納車済み",paid:true,paidDate:addDays(t,-6),payMethod:"現金",
+      items:[{name:"エンジンオイル（3.5L）",kind:"部品",qty:3.5,price:800},{name:"オイル交換の工賃",kind:"工賃",qty:1,price:1000},{name:"ワイパーゴム",kind:"部品",qty:2,price:800},{name:"ワイパー交換",kind:"工賃",qty:1,price:500}]}),
+    mkJob({sample:true,date:addDays(t,-9),customer:"中村さん（見本）",phone:"090-0000-8888",car:"ジムニー",plate:"〇〇 580 く 55-66",mileage:"98,700",menus:["エアコン"],symptom:"エアコンが冷えない",status:"納車済み",paid:true,paidDate:addDays(t,-8),payMethod:"振込"})
+  ];
+  s.vehicles=[
+    {id:uid(),sample:true,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",inspection:addDays(t,9),oilDue:addDays(t,150),tireDue:"",contactMemo:"",contacted:""},
+    {id:uid(),sample:true,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",inspection:addDays(t,24),oilDue:addDays(t,12),tireDue:"",contactMemo:"車検の予約済み",contacted:addDays(t,-2)},
+    {id:uid(),sample:true,customer:"小林さん（見本）",phone:"090-0000-9999",car:"ムーヴ",plate:"〇〇 580 け 77-88",mileage:"110,240",inspection:addDays(t,47),oilDue:addDays(t,-5),tireDue:addDays(t,20),contactMemo:"",contacted:""},
+    {id:uid(),sample:true,customer:"加藤さん（見本）",phone:"090-0000-1010",car:"セレナ",plate:"〇〇 300 こ 99-00",mileage:"88,600",inspection:addDays(t,-4),oilDue:addDays(t,80),tireDue:"",contactMemo:"留守電に伝言済み",contacted:addDays(t,-1)},
+    {id:uid(),sample:true,customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",inspection:addDays(t,210),oilDue:addDays(t,100),tireDue:"",contactMemo:"",contacted:""}
+  ];
+  s.parts=[
+    {id:uid(),sample:true,name:"エンジンオイル 5W-30（缶）",stock:6,unit:"缶",supplier:"〇〇部品商会",minStock:2},
+    {id:uid(),sample:true,name:"オイルフィルター（軽用）",stock:1,unit:"個",supplier:"〇〇部品商会",minStock:3},
+    {id:uid(),sample:true,name:"ワイパーゴム",stock:8,unit:"本",supplier:"△△自動車部品",minStock:4},
+    {id:uid(),sample:true,name:"バッテリー 40B19L",stock:2,unit:"個",supplier:"〇〇部品商会",minStock:1},
+    {id:uid(),sample:true,name:"ブレーキクリーナー",stock:0,unit:"本",supplier:"△△自動車部品",minStock:2}
+  ];
+  s.orders=[
+    {id:uid(),sample:true,date:addDays(t,-1),name:"ブレーキパッド（プリウス用）",qty:1,supplier:"〇〇部品商会",status:"注文済み",plate:"〇〇 300 う 90-12"},
+    {id:uid(),sample:true,date:addDays(t,-3),name:"タイヤ 155/65R14 ×4",qty:4,supplier:"△△タイヤ",status:"届いた",plate:""}
+  ];
+  s.loaners=[
+    {id:uid(),sample:true,car:"代車 ミラ",plate:"〇〇 580 さ 10-10",to:"佐藤さん（見本）",phone:"090-0000-2222",outDate:t,dueDate:addDays(t,2),status:"貸出中"},
+    {id:uid(),sample:true,car:"代車 アルト",plate:"〇〇 580 し 20-20",to:"",phone:"",outDate:"",dueDate:"",status:"工場にある"}
+  ];
+  return s;
+}
+var state;
+try{
+  var raw=localStorage.getItem(LS_KEY);
+  state=raw?JSON.parse(raw):seedSample();
+  if(!state||!state.jobs) state=seedSample();
+}catch(e){ state=seedSample(); }
+if(!state.settings) state.settings=emptyState().settings;
+
+var undoStack=[];
+function snapshot(){ undoStack.push(JSON.stringify(state)); if(undoStack.length>30)undoStack.shift(); }
+function save(showTime){
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){}
+  if(showTime!==false){
+    var d=new Date();
+    $("savedLabel").textContent="✓ 保存済み "+d.getHours()+":"+pad(d.getMinutes());
+  }
+}
+function undoLast(){
+  if(!undoStack.length){ toast("戻せる操作はありません",false); return; }
+  state=JSON.parse(undoStack.pop()); save(); renderAll(); toast("ひとつ前に戻しました",false);
+}
+var toastTimer=null;
+function toast(msg,withUndo){
+  $("toastText").textContent=msg;
+  $("toast").querySelector("button").style.display=withUndo?"":"none";
+  $("toast").classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){$("toast").classList.remove("on")},6000);
+}
+var confirmCb=null;
+function askConfirm(title,text,cb){
+  $("confirmTitle").textContent=title; $("confirmText").textContent=text; confirmCb=cb;
+  $("confirmOverlay").classList.add("on");
+}
+function closeConfirm(){ $("confirmOverlay").classList.remove("on"); confirmCb=null; }
+$("confirmYes").onclick=function(){ var cb=confirmCb; closeConfirm(); if(cb)cb(); };
+
+function toggleTheme(){
+  state.settings.theme = state.settings.theme==="dark" ? "light" : "dark";
+  applyTheme(); save();
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme",state.settings.theme==="dark"?"dark":"light");
+  $("themeBtn").textContent = state.settings.theme==="dark" ? "☀️ 明るくする" : "🌙 暗くする";
+}
+
+/* ================= 計算 ================= */
+function jobTotals(job){
+  var sub=0,parts=0,labor=0;
+  (job.items||[]).forEach(function(it){
+    var a=num(it.qty)*num(it.price); sub+=a;
+    if(it.kind==="部品")parts+=a; else labor+=a;
+  });
+  var tax=Math.floor(sub*(state.settings.taxRate||10)/100);
+  return {parts:parts,labor:labor,sub:sub,tax:tax,total:sub+tax};
+}
+function isUnpaid(j){ return !j.paid && (j.status==="完了"||j.status==="納車済み"); }
+function hasSample(){
+  return state.jobs.some(function(x){return x.sample})||state.vehicles.some(function(x){return x.sample})||
+    state.parts.some(function(x){return x.sample})||state.orders.some(function(x){return x.sample})||
+    state.loaners.some(function(x){return x.sample});
+}
+function upsertVehicle(customer,phone,car,plate,mileage){
+  if(!customer&&!plate)return;
+  var v=state.vehicles.filter(function(x){return plate&&x.plate===plate})[0]||
+        state.vehicles.filter(function(x){return x.customer===customer&&x.car===car})[0];
+  if(v){ if(phone)v.phone=phone; if(car)v.car=car; if(plate)v.plate=plate; if(mileage)v.mileage=mileage; }
+  else state.vehicles.push({id:uid(),customer:customer,phone:phone||"",car:car||"",plate:plate||"",
+    mileage:mileage||"",inspection:"",oilDue:"",tireDue:"",contactMemo:"",contacted:""});
+}
+function knownCustomers(){
+  var map={};
+  state.vehicles.forEach(function(v){ if(v.customer)map[v.customer]={name:v.customer,phone:v.phone||"",car:v.car||"",plate:v.plate||""}; });
+  state.jobs.forEach(function(j){ if(j.customer&&!map[j.customer])map[j.customer]={name:j.customer,phone:j.phone||"",car:j.car||"",plate:j.plate||""}; });
+  return Object.keys(map).map(function(k){return map[k]});
+}
+function statusPill(st){
+  var cls={"受付":"blue","作業中":"orange","部品待ち":"red","完了":"green","納車済み":"gray"}[st]||"gray";
+  return '<span class="pill '+cls+'">'+esc(st)+"</span>";
+}
+function jobTitle(j){
+  return esc(j.customer||"お客さん")+(j.sample?' <span class="sample-tag">見本</span>':"");
+}
+</script>
+<script>
+/* ================= 画面切り替え ================= */
+var VIEWS=[
+  ["home","🏠 今日の仕事"],["jobs","📋 受付・伝票"],["billing","🧾 お会計"],
+  ["customers","👥 お客さん・車"],["inspection","🚗 車検・定期"],["parts","📦 部品・在庫"],
+  ["loaner","🔑 代車・預かり"],["sales","💰 売上"],["contacts","☎️ 連絡先"],["help","❓ 困ったとき・使い方"]
+];
+var currentView="home";
+function badges(){
+  var t=todayStr();
+  var insp=state.vehicles.filter(function(v){var d=daysUntil(v.inspection);return d!==null&&d<=30}).length;
+  var unpaid=state.jobs.filter(isUnpaid).length;
+  var low=state.parts.filter(function(p){return num(p.stock)<=num(p.minStock)}).length;
+  var waiting=state.orders.filter(function(o){return o.status==="注文済み"}).length;
+  return {inspection:insp,billing:unpaid,parts:low+waiting,
+    jobs:state.jobs.filter(function(j){return j.status!=="納車済み"}).length};
+}
+function renderNav(){
+  var b=badges();
+  $("mainNav").innerHTML=VIEWS.map(function(v){
+    var n=b[v[0]];
+    return '<button class="'+(currentView===v[0]?"on":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+
+      (n?'<span class="badge">'+n+"</span>":"")+"</button>";
+  }).join("");
+}
+function go(view){
+  currentView=view;
+  VIEWS.forEach(function(v){ $("view-"+v[0]).classList.toggle("on",v[0]===view); });
+  renderNav(); window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderSampleBanner(){
+  $("sampleBanner").innerHTML=hasSample()?
+    '<div class="sample-banner"><span>👀 いま入っているのは<b>「見本」のデータ</b>です。自由に触って試してください。壊れても大丈夫です。</span>'+
+    '<button class="btn small" onclick="clearSample()">見本を全部消して、本番で使い始める</button></div>':"";
+}
+function clearSample(){
+  askConfirm("見本を消しますか？","「見本」と付いたお客さん・伝票・部品などを全部消します。自分で入れたものは残ります。",function(){
+    snapshot();
+    ["jobs","vehicles","parts","orders","loaners"].forEach(function(k){
+      state[k]=state[k].filter(function(x){return !x.sample});
+    });
+    save(); renderAll(); toast("見本を消しました。ここから本番です！",true);
+  });
+}
+
+/* ================= ホーム（今日の仕事） ================= */
+function miniJob(j){
+  var tot=jobTotals(j);
+  return '<button class="mini" onclick="openJob(\''+j.id+'\')"><span class="who">'+jobTitle(j)+"</span> "+
+    statusPill(j.status)+'<br><span class="muted">'+esc(j.car||"")+(j.plate?" ／ "+esc(j.plate):"")+
+    " ／ "+esc((j.menus||[]).join("・")||"作業")+"</span>"+
+    (isUnpaid(j)?'<br><span class="pill red">未請求 '+yen(tot.total)+"</span>":"")+"</button>";
+}
+function renderHome(){
+  var t=todayStr();
+  var todayJobs=state.jobs.filter(function(j){return j.date===t});
+  var working=state.jobs.filter(function(j){return j.status==="作業中"||j.status==="部品待ち"});
+  var ready=state.jobs.filter(function(j){return j.status==="完了"});
+  var unpaid=state.jobs.filter(isUnpaid);
+  var unpaidSum=unpaid.reduce(function(a,j){return a+jobTotals(j).total},0);
+  var inspSoon=state.vehicles.filter(function(v){var d=daysUntil(v.inspection);return d!==null&&d<=30})
+    .sort(function(a,b){return daysUntil(a.inspection)-daysUntil(b.inspection)});
+  var monthPaid=state.jobs.filter(function(j){return j.paid&&(j.paidDate||j.date).slice(0,7)===t.slice(0,7)})
+    .reduce(function(a,j){return a+jobTotals(j).total},0);
+  var comment;
+  if(working.some(function(j){return j.status==="部品待ち"})) comment="部品待ちの車があります。届く日を確認して、お客さんに一言連絡すると安心されますよ。";
+  else if(inspSoon.length) comment="車検が近い人が "+inspSoon.length+" 人います。早めの電話が、来月の仕事につながります。";
+  else if(unpaid.length) comment="未請求が "+unpaid.length+" 件・"+yen(unpaidSum)+" あります。忘れないうちに声をかけましょう。";
+  else if(ready.length) comment="終わった車が "+ready.length+" 台、納車待ちです。お会計の準備をしておきましょう。";
+  else comment="今日も安全第一で。車が来たら、青い大きなボタンから受付できます。";
+  function listOr(jobs,emptyText){
+    return jobs.length?'<div class="mini-list">'+jobs.slice(0,6).map(miniJob).join("")+"</div>"
+      :'<p class="muted" style="font-weight:800;margin:6px 0">'+emptyText+"</p>";
+  }
+  $("view-home").innerHTML=
+  "<h1>🏠 今日の仕事 <span class='muted' style='font-size:20px'>"+fmtDateY(t)+"</span></h1>"+
+  '<p class="lead">車が来たら青いボタン。あとは画面の言うとおりに押していくだけです。</p>'+
+  '<div class="big-actions">'+
+    '<button class="big-action ba-blue" onclick="openWizard()"><span class="icon">🚙</span><span class="t">車が来た（受付）</span><span class="s">3つの質問に答えるだけ</span></button>'+
+    '<button class="big-action ba-orange" onclick="goJobs(\'作業中\')"><span class="icon">🔧</span><span class="t">作業中</span><span class="s">いま触っている車を見る</span></button>'+
+    '<button class="big-action ba-green" onclick="go(\'billing\')"><span class="icon">🧾</span><span class="t">終わった・お会計</span><span class="s">見積・請求・領収書</span></button>'+
+    '<button class="big-action ba-purple" onclick="go(\'inspection\')"><span class="icon">📞</span><span class="t">車検が近い人</span><span class="s">電話する人の一覧</span></button>'+
+  "</div>"+
+  '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
+  newYearBanner()+
+  '<div class="grid g5">'+
+    '<div class="stat"><div class="n">'+todayJobs.length+'</div><div class="l">今日の入庫</div></div>'+
+    '<div class="stat'+(working.length?" warn":"")+'"><div class="n">'+working.length+'</div><div class="l">作業中・部品待ち</div></div>'+
+    '<div class="stat"><div class="n">'+ready.length+'</div><div class="l">納車待ち（完了）</div></div>'+
+    '<div class="stat'+(inspSoon.length?" bad":"")+'"><div class="n">'+inspSoon.length+'</div><div class="l">車検まで30日以内</div></div>'+
+    '<div class="stat'+(unpaid.length?" bad":"")+'"><div class="n" style="font-size:30px;padding-top:8px">'+yen(unpaidSum)+'</div><div class="l">未請求（'+unpaid.length+'件）</div></div>'+
+  "</div>"+
+  '<div class="grid g2" style="margin-top:14px">'+
+    '<div class="card"><h3 style="margin-top:0">🚙 今日入ってきた車</h3>'+listOr(todayJobs,"今日の入庫はまだありません。")+"</div>"+
+    '<div class="card"><h3 style="margin-top:0">🔧 作業中・部品待ち</h3>'+listOr(working,"作業中の車はありません。")+"</div>"+
+    '<div class="card"><h3 style="margin-top:0">✅ 納車待ち（終わった車）</h3>'+listOr(ready,"納車待ちの車はありません。")+"</div>"+
+    '<div class="card"><h3 style="margin-top:0">📞 車検が近い人（30日以内）</h3>'+
+      (inspSoon.length?'<div class="mini-list">'+inspSoon.slice(0,6).map(function(v){
+        var d=daysUntil(v.inspection);
+        return '<button class="mini" onclick="go(\'inspection\')"><span class="who">'+esc(v.customer)+(v.sample?' <span class="sample-tag">見本</span>':"")+"</span> "+
+          (d<0?'<span class="pill red">期限切れ '+(-d)+'日</span>':'<span class="pill '+(d<=14?"red":"orange")+'">あと'+d+"日</span>")+
+          '<br><span class="muted">'+esc(v.car||"")+" ／ 車検 "+fmtDate(v.inspection)+(v.phone?" ／ ☎ "+esc(v.phone):"")+"</span></button>";
+      }).join("")+"</div>":'<p class="muted" style="font-weight:800;margin:6px 0">近い人はいません。安心です。</p>')+
+    "</div>"+
+  "</div>"+
+  '<div class="grid g4" style="margin-top:14px">'+
+    '<button class="qbtn" onclick="go(\'parts\')">📦 部品を頼む・在庫</button>'+
+    '<button class="qbtn" onclick="go(\'loaner\')">🔑 代車はどこ？</button>'+
+    '<button class="qbtn" onclick="go(\'sales\')">💰 今月の売上 '+yen(monthPaid)+"</button>"+
+    '<button class="qbtn" onclick="go(\'help\')">❓ あの車どうなった？</button>'+
+  "</div>"+
+  '<p class="muted small" style="margin-top:16px">入力したものは、このパソコンのブラウザの中に自動で保存されます。週に1回、「困ったとき・使い方」の一番下から書き出してUSBなどに取っておくと安心です。</p>';
+}
+function goJobs(filter){ jobFilter=filter; renderJobs(); go("jobs"); }
+function openJob(id){ jobFilter="全部"; jobSearch=""; renderJobs(); go("jobs");
+  setTimeout(function(){ var el=$("job-"+id); if(el){el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.style.outline="4px solid var(--orange)"; setTimeout(function(){el.style.outline=""},2200);} },80);
+}
+
+/* ================= 受付ウィザード（3ステップ） ================= */
+var wiz=null;
+function openWizard(){
+  wiz={step:1,customer:"",phone:"",car:"",plate:"",mileage:"",menus:[],symptom:"",dueDate:""};
+  renderWizard(); $("wizardOverlay").classList.add("on");
+}
+function closeWizard(){ $("wizardOverlay").classList.remove("on"); }
+function wizPickCustomer(i){
+  var c=knownCustomers()[i]; if(!c)return;
+  wiz.customer=c.name.replace(/（見本）$/,""); wiz.phone=c.phone; wiz.car=c.car; wiz.plate=c.plate;
+  renderWizard();
+}
+function wizToggleMenu(name){
+  var i=wiz.menus.indexOf(name);
+  if(i>=0)wiz.menus.splice(i,1); else wiz.menus.push(name);
+  renderWizard();
+}
+function wizSaveInputs(){
+  if($("wizCustomer"))wiz.customer=$("wizCustomer").value.trim();
+  if($("wizPhone"))wiz.phone=$("wizPhone").value.trim();
+  if($("wizCar"))wiz.car=$("wizCar").value.trim();
+  if($("wizPlate"))wiz.plate=$("wizPlate").value.trim();
+  if($("wizMileage"))wiz.mileage=$("wizMileage").value.trim();
+  if($("wizSymptom"))wiz.symptom=$("wizSymptom").value.trim();
+  if($("wizDue"))wiz.dueDate=$("wizDue").value;
+}
+function wizNext(){
+  wizSaveInputs();
+  if(wiz.step===1&&!wiz.customer){ toast("お客さんの名前を入れてください（例：山田さん）",false); $("wizCustomer").focus(); return; }
+  if(wiz.step===3&&!wiz.menus.length){ toast("何をするか、1つ以上選んでください",false); return; }
+  if(wiz.step<3){ wiz.step++; renderWizard(); }
+}
+function wizBack(){ wizSaveInputs(); if(wiz.step>1){wiz.step--;renderWizard();} }
+function wizFinish(){
+  wizSaveInputs();
+  if(!wiz.menus.length){ toast("何をするか、1つ以上選んでください",false); return; }
+  snapshot();
+  var job=mkJob({customer:wiz.customer,phone:wiz.phone,car:wiz.car,plate:wiz.plate,
+    mileage:wiz.mileage,menus:wiz.menus.slice(),symptom:wiz.symptom,dueDate:wiz.dueDate,status:"受付"});
+  state.jobs.unshift(job);
+  upsertVehicle(wiz.customer,wiz.phone,wiz.car,wiz.plate,wiz.mileage);
+  save(); closeWizard(); renderAll();
+  toast("受付しました："+wiz.customer+"（"+wiz.menus.join("・")+"）",true);
+  openJob(job.id);
+}
+function renderWizard(){
+  var steps=["① 誰の車？","② どの車？","③ 何をする？"];
+  var head='<div class="row between"><h2 style="margin:0">🚙 車が来た（受付）</h2>'+
+    '<button class="btn small" onclick="closeWizard()">✕ やめる</button></div>'+
+    '<div class="steps">'+steps.map(function(s,i){
+      return '<div class="'+(wiz.step===i+1?"on":wiz.step>i+1?"done":"")+'">'+s+"</div>";
+    }).join("")+"</div>";
+  var body="";
+  if(wiz.step===1){
+    var cust=knownCustomers();
+    body="<h3>誰の車ですか？</h3>"+
+      (cust.length?'<p class="muted" style="font-weight:800;margin:4px 0">前に来た人は、名前を押すだけです👇</p><div class="chips">'+
+        cust.slice(0,18).map(function(c,i){
+          return '<button class="chip'+(wiz.customer&&c.name.indexOf(wiz.customer)===0?" on":"")+'" onclick="wizPickCustomer('+i+')">'+esc(c.name)+"</button>";
+        }).join("")+"</div>":"")+
+      '<label class="f">お客さんの名前（はじめての人）</label>'+
+      '<input type="text" id="wizCustomer" value="'+esc(wiz.customer)+'" placeholder="例：山田さん" autocomplete="off">'+
+      '<label class="f">電話番号（分かる範囲でOK）</label>'+
+      '<input type="tel" id="wizPhone" value="'+esc(wiz.phone)+'" placeholder="例：090-1234-5678" autocomplete="off">';
+  }else if(wiz.step===2){
+    body="<h3>"+esc(wiz.customer)+" の、どの車ですか？</h3>"+
+      '<label class="f">車の名前（下から選んでも、書いてもOK）</label>'+
+      '<input type="text" id="wizCar" value="'+esc(wiz.car)+'" placeholder="例：軽トラ" list="carList" autocomplete="off">'+
+      '<datalist id="carList">'+CAR_SUGGEST.map(function(c){return '<option value="'+c+'">'}).join("")+"</datalist>"+
+      '<div class="chips">'+["軽トラ","軽バン","ワゴンR","タント","N-BOX","プリウス","ハイゼット","ジムニー"].map(function(c){
+        return '<button class="chip'+(wiz.car===c?" on":"")+'" onclick="wiz.car=\''+c+'\';renderWizard()">'+c+"</button>";
+      }).join("")+"</div>"+
+      '<label class="f">ナンバープレート（分かる範囲でOK）</label>'+
+      '<input type="text" id="wizPlate" value="'+esc(wiz.plate)+'" placeholder="例：〇〇 580 あ 12-34" autocomplete="off">'+
+      '<label class="f">走行距離（メーターの数字・km）</label>'+
+      '<input type="text" id="wizMileage" value="'+esc(wiz.mileage)+'" placeholder="例：86,420" inputmode="numeric" autocomplete="off">';
+  }else{
+    body="<h3>何をしますか？（いくつ選んでもOK）</h3>"+
+      '<div class="chips">'+MENUS.map(function(m){
+        return '<button class="chip'+(wiz.menus.indexOf(m.name)>=0?" on":"")+'" onclick="wizToggleMenu(\''+m.name+'\')">'+m.icon+" "+m.name+"</button>";
+      }).join("")+"</div>"+
+      '<label class="f">お客さんの言っていたこと・症状（そのまま書けばOK）</label>'+
+      '<textarea id="wizSymptom" placeholder="例：ブレーキを踏むとキーキー鳴る。来週の金曜までにほしい">'+esc(wiz.symptom)+"</textarea>"+
+      '<label class="f">いつまでに終わらせる？（決まっていなければ空でOK）</label>'+
+      '<input type="date" id="wizDue" value="'+esc(wiz.dueDate)+'">'+
+      '<div class="comment">📋 '+esc(wiz.customer)+" ／ "+esc(wiz.car||"車")+
+        (wiz.plate?" ／ "+esc(wiz.plate):"")+" ／ "+esc(wiz.menus.join("・")||"（まだ選んでいません）")+"</div>";
+  }
+  var foot='<div class="row" style="margin-top:18px">'+
+    (wiz.step>1?'<button class="btn" style="flex:1" onclick="wizBack()">← 戻る</button>':"")+
+    (wiz.step<3
+      ?'<button class="btn primary" style="flex:2;font-size:21px" onclick="wizNext()">次へ →</button>'
+      :'<button class="btn green" style="flex:2;font-size:22px" onclick="wizFinish()">✅ この内容で受付する</button>')+
+    "</div>";
+  $("wizardSheet").innerHTML=head+body+foot;
+  var first=$("wizardSheet").querySelector("input[type=text]");
+  if(first&&wiz.step===1&&!wiz.customer) setTimeout(function(){first.focus()},60);
+}
+</script>
+<script>
+/* ================= 受付・伝票 ================= */
+var jobFilter="全部", jobSearch="";
+var JOB_FILTERS=["全部","今日","受付","作業中","部品待ち","完了","納車済み","未請求"];
+function filteredJobs(){
+  var t=todayStr(), q=jobSearch.trim().toLowerCase();
+  return state.jobs.filter(function(j){
+    if(jobFilter==="今日"&&j.date!==t)return false;
+    if(STATUSES.indexOf(jobFilter)>=0&&j.status!==jobFilter)return false;
+    if(jobFilter==="未請求"&&!isUnpaid(j))return false;
+    if(q){
+      var hay=(j.customer+" "+j.phone+" "+j.car+" "+j.plate+" "+(j.menus||[]).join(" ")+" "+j.symptom).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    var order={"部品待ち":0,"作業中":1,"受付":2,"完了":3,"納車済み":4};
+    if(order[a.status]!==order[b.status])return order[a.status]-order[b.status];
+    return a.date<b.date?1:-1;
+  });
+}
+function jobCard(j){
+  var tot=jobTotals(j);
+  return '<article class="job st-'+esc(j.status)+'" id="job-'+j.id+'">'+
+    '<div class="job-head"><span class="who">'+jobTitle(j)+"</span>"+
+    '<span class="car">'+esc(j.car||"")+"</span>"+
+    (j.plate?'<span class="plate">'+esc(j.plate)+"</span>":"")+
+    statusPill(j.status)+
+    (j.paid?'<span class="pill green">入金済み</span>':isUnpaid(j)?'<span class="pill red">未請求 '+yen(tot.total)+"</span>":"")+
+    "</div>"+
+    '<div class="muted" style="font-weight:700">受付 '+fmtDate(j.date)+
+      (j.dueDate?" ／ 約束 "+fmtDate(j.dueDate)+(daysUntil(j.dueDate)<0&&j.status!=="納車済み"?' <span class="pill red">約束を過ぎています</span>':""):"")+
+      (j.mileage?" ／ "+esc(j.mileage)+" km":"")+(j.phone?" ／ ☎ "+esc(j.phone):"")+"</div>"+
+    '<div style="margin:6px 0">'+(j.menus||[]).map(function(m){
+        var f=MENUS.filter(function(x){return x.name===m})[0];
+        return '<span class="pill blue" style="margin:2px 3px 2px 0">'+(f?f.icon+" ":"")+esc(m)+"</span>";
+      }).join("")+"</div>"+
+    (j.symptom?'<div>🗣 '+esc(j.symptom)+"</div>":"")+
+    (j.note?'<div class="muted">📝 '+esc(j.note)+"</div>":"")+
+    '<div class="status-row">'+STATUSES.map(function(st){
+        return '<button data-st="'+st+'" class="'+(j.status===st?"on":"")+'" onclick="setStatus(\''+j.id+"','"+st+"')\">"+st+"</button>";
+      }).join("")+"</div>"+
+    '<div class="row" style="margin-top:10px">'+
+      '<span class="money" style="font-size:21px">合計 '+yen(tot.total)+'</span><span class="muted small">（税込み）</span>'+
+      '<span style="margin-left:auto" class="row">'+
+      '<button class="btn small" onclick="openBilling(\''+j.id+'\')">🧾 お会計</button>'+
+      '<button class="btn small" onclick="openEditJob(\''+j.id+'\')">✏️ 直す</button>'+
+      '<button class="btn small danger" onclick="deleteJob(\''+j.id+'\')">消す</button>'+
+      "</span></div></article>";
+}
+function renderJobs(){
+  $("view-jobs").innerHTML=
+  "<h1>📋 受付・作業伝票</h1>"+
+  '<p class="lead">状態は下のボタンを1回押すだけ。「受付 → 作業中 → 完了 → 納車済み」と進めていきます。</p>'+
+  '<div class="row"><button class="btn primary" style="font-size:21px" onclick="openWizard()">🚙 車が来た（受付する）</button>'+
+  '<input type="search" id="jobSearchInput" placeholder="🔍 名前・ナンバー・電話の一部で探す" value="'+esc(jobSearch)+'" style="flex:1;min-width:240px" oninput="jobSearch=this.value;renderJobList()"></div>'+
+  '<div class="chips">'+JOB_FILTERS.map(function(f){
+      var n=f==="全部"?state.jobs.length:state.jobs.filter(function(j){
+        return f==="今日"?j.date===todayStr():f==="未請求"?isUnpaid(j):j.status===f;}).length;
+      return '<button class="chip'+(jobFilter===f?" on":"")+'" onclick="jobFilter=\''+f+'\';renderJobs()">'+f+"（"+n+"）</button>";
+    }).join("")+"</div>"+
+  '<div id="jobList"></div>';
+  renderJobList();
+}
+function renderJobList(){
+  var list=filteredJobs();
+  $("jobList").innerHTML=list.length
+    ?'<div class="grid g2">'+list.map(jobCard).join("")+"</div>"
+    :'<div class="empty">ここには何もありません。<br>車が来たら「🚙 車が来た（受付する）」を押してください。</div>';
+}
+function findJob(id){return state.jobs.filter(function(j){return j.id===id})[0]}
+function setStatus(id,st){
+  var j=findJob(id); if(!j||j.status===st)return;
+  snapshot(); j.status=st; save(); renderAll();
+  toast(j.customer+" を「"+st+"」にしました",true);
+}
+function deleteJob(id){
+  var j=findJob(id); if(!j)return;
+  askConfirm("伝票を消しますか？",j.customer+"（"+(j.menus||[]).join("・")+"）の伝票を消します。間違えたら「↩ ひとつ戻す」で戻せます。",function(){
+    snapshot(); state.jobs=state.jobs.filter(function(x){return x.id!==id});
+    save(); renderAll(); toast("伝票を消しました",true);
+  });
+}
+/* 伝票を直す */
+var editJobId=null, editMenus=[];
+function openEditJob(id){
+  var j=findJob(id); if(!j)return;
+  editJobId=id; editMenus=(j.menus||[]).slice();
+  renderEditJob(); $("editOverlay").classList.add("on");
+}
+function renderEditJob(){
+  var j=findJob(editJobId); if(!j)return;
+  $("editSheet").innerHTML=
+  '<div class="row between"><h2 style="margin:0">✏️ 伝票を直す</h2>'+
+  '<button class="btn small" onclick="document.getElementById(\'editOverlay\').classList.remove(\'on\')">✕ 閉じる</button></div>'+
+  '<div class="grid g2"><div><label class="f">お客さんの名前</label><input type="text" id="ejCustomer" value="'+esc(j.customer)+'"></div>'+
+  '<div><label class="f">電話番号</label><input type="tel" id="ejPhone" value="'+esc(j.phone)+'"></div>'+
+  '<div><label class="f">車の名前</label><input type="text" id="ejCar" value="'+esc(j.car)+'"></div>'+
+  '<div><label class="f">ナンバー</label><input type="text" id="ejPlate" value="'+esc(j.plate)+'"></div>'+
+  '<div><label class="f">走行距離（km）</label><input type="text" id="ejMileage" value="'+esc(j.mileage)+'"></div>'+
+  '<div><label class="f">約束の日</label><input type="date" id="ejDue" value="'+esc(j.dueDate)+'"></div></div>'+
+  '<label class="f">やること</label><div class="chips">'+MENUS.map(function(m){
+    return '<button class="chip'+(editMenus.indexOf(m.name)>=0?" on":"")+'" onclick="toggleEditMenu(\''+m.name+'\')">'+m.icon+" "+m.name+"</button>";
+  }).join("")+"</div>"+
+  '<label class="f">症状・お客さんの言っていたこと</label><textarea id="ejSymptom">'+esc(j.symptom)+"</textarea>"+
+  '<label class="f">自分のメモ（部品の届く日など）</label><textarea id="ejNote">'+esc(j.note)+"</textarea>"+
+  '<div class="row" style="margin-top:16px"><button class="btn green" style="flex:2;font-size:20px" onclick="saveEditJob()">✅ この内容で保存する</button>'+
+  '<button class="btn" style="flex:1" onclick="document.getElementById(\'editOverlay\').classList.remove(\'on\')">やめる</button></div>';
+}
+function toggleEditMenu(name){
+  var i=editMenus.indexOf(name);
+  if(i>=0)editMenus.splice(i,1); else editMenus.push(name);
+  var keep={c:$("ejCustomer").value,p:$("ejPhone").value,car:$("ejCar").value,pl:$("ejPlate").value,
+    mi:$("ejMileage").value,due:$("ejDue").value,sy:$("ejSymptom").value,no:$("ejNote").value};
+  renderEditJob();
+  $("ejCustomer").value=keep.c;$("ejPhone").value=keep.p;$("ejCar").value=keep.car;$("ejPlate").value=keep.pl;
+  $("ejMileage").value=keep.mi;$("ejDue").value=keep.due;$("ejSymptom").value=keep.sy;$("ejNote").value=keep.no;
+}
+function saveEditJob(){
+  var j=findJob(editJobId); if(!j)return;
+  snapshot();
+  j.customer=$("ejCustomer").value.trim()||j.customer; j.phone=$("ejPhone").value.trim();
+  j.car=$("ejCar").value.trim(); j.plate=$("ejPlate").value.trim(); j.mileage=$("ejMileage").value.trim();
+  j.dueDate=$("ejDue").value; j.menus=editMenus.slice();
+  j.symptom=$("ejSymptom").value.trim(); j.note=$("ejNote").value.trim();
+  upsertVehicle(j.customer,j.phone,j.car,j.plate,j.mileage);
+  save(); $("editOverlay").classList.remove("on"); renderAll(); toast("伝票を直しました",true);
+}
+</script>
+<script>
+/* ================= お会計（見積・請求・領収書） ================= */
+var billingJobId=null;
+function openBilling(id){ billingJobId=id; renderBilling(); go("billing"); }
+function renderBilling(){
+  var candidates=state.jobs.slice().sort(function(a,b){
+    var ua=isUnpaid(a)?0:1, ub=isUnpaid(b)?0:1;
+    if(ua!==ub)return ua-ub; return a.date<b.date?1:-1;
+  });
+  if(!billingJobId||!findJob(billingJobId)) billingJobId=candidates.length?candidates[0].id:null;
+  var j=billingJobId?findJob(billingJobId):null;
+  var unpaid=state.jobs.filter(isUnpaid);
+  var unpaidSum=unpaid.reduce(function(a,x){return a+jobTotals(x).total},0);
+  var head="<h1>🧾 お会計</h1>"+
+    '<p class="lead">部品代と工賃を入れると、消費税と合計は自動で計算します。金額はあとから自由に直せます。</p>'+
+    (unpaid.length?'<div class="comment">⚠️ 未請求は '+unpaid.length+" 件・合計 "+yen(unpaidSum)+" です。下の一覧から選んで請求しましょう。</div>":"")+
+    '<label class="f">どの車のお会計ですか？</label>'+
+    '<select onchange="billingJobId=this.value;renderBilling()" style="font-size:20px;font-weight:800">'+
+    candidates.map(function(x){
+      return '<option value="'+x.id+'"'+(j&&x.id===j.id?" selected":"")+">"+
+        esc(x.customer)+" ／ "+esc(x.car||"")+" ／ "+esc((x.menus||[]).join("・"))+" ／ "+x.status+
+        (x.paid?" ／ 入金済み":isUnpaid(x)?" ／ ★未請求":"")+"</option>";
+    }).join("")+"</select>";
+  if(!j){ $("view-billing").innerHTML=head+'<div class="empty" style="margin-top:14px">伝票がまだありません。まず受付してください。</div>'; return; }
+  var tot=jobTotals(j);
+  var itemsHtml=(j.items||[]).map(function(it,i){
+    return '<div class="item-row">'+
+      '<select class="k" onchange="updateItem('+i+',\'kind\',this.value)">'+
+        '<option'+(it.kind==="部品"?" selected":"")+'>部品</option><option'+(it.kind==="工賃"?" selected":"")+'>工賃</option></select>'+
+      '<input class="nm" type="text" value="'+esc(it.name)+'" onchange="updateItem('+i+',\'name\',this.value)" aria-label="品名">'+
+      '<input class="q" type="number" step="0.5" min="0" value="'+esc(it.qty)+'" onchange="updateItem('+i+',\'qty\',this.value)" aria-label="数量">'+
+      '<input class="pr" type="number" min="0" value="'+esc(it.price)+'" onchange="updateItem('+i+',\'price\',this.value)" aria-label="単価">'+
+      '<div class="am money" style="font-size:20px;text-align:right">'+yen(num(it.qty)*num(it.price))+"</div>"+
+      '<button class="dl btn small danger" onclick="removeItem('+i+')" aria-label="この行を消す">✕</button></div>';
+  }).join("");
+  $("view-billing").innerHTML=head+
+  '<div class="card" style="margin-top:14px">'+
+    '<div class="job-head"><span class="who">'+jobTitle(j)+"</span><span class='car'>"+esc(j.car||"")+"</span>"+
+    (j.plate?'<span class="plate">'+esc(j.plate)+"</span>":"")+statusPill(j.status)+"</div>"+
+    '<p class="muted" style="font-weight:700;margin:4px 0">受付 '+fmtDate(j.date)+" ／ "+esc((j.menus||[]).join("・"))+
+    (j.mileage?" ／ "+esc(j.mileage)+" km":"")+"</p>"+
+    '<div class="item-row muted small" style="font-weight:900"><span class="k">種類</span><span class="nm">品名</span><span class="q">数量</span><span class="pr">単価（円）</span><span class="am" style="text-align:right">金額</span><span class="dl"></span></div>'+
+    (itemsHtml||'<p class="muted" style="font-weight:800">まだ何も入っていません。下のボタンから足してください。</p>')+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="addItem(\'部品\')">＋ 部品を足す</button>'+
+    '<button class="btn" onclick="addItem(\'工賃\')">＋ 工賃を足す</button></div>'+
+    '<div class="totals" style="text-align:right;margin-top:14px;border-top:2px dashed var(--line);padding-top:12px">'+
+      "部品代 "+yen(tot.parts)+" ／ 工賃 "+yen(tot.labor)+"<br>"+
+      "小計 "+yen(tot.sub)+" ＋ 消費税（"+(state.settings.taxRate||10)+"％）"+yen(tot.tax)+"<br>"+
+      '<span class="grand">合計 '+yen(tot.total)+"</span></div>"+
+    '<div class="row" style="margin-top:14px">'+
+      '<button class="btn" style="flex:1" onclick="printDoc(\'見積書\')">📄 見積書を印刷</button>'+
+      '<button class="btn orange" style="flex:1" onclick="printDoc(\'請求書\')">🧾 請求書を印刷</button>'+
+      '<button class="btn green" style="flex:1" onclick="printDoc(\'領収書\')">✅ 領収書を印刷</button></div>'+
+    '<h3>お金はもらいましたか？</h3><div class="chips">'+
+      '<button class="chip green'+(j.paid?" on":"")+'" onclick="setPaid(true)">💴 もらった（入金済み）</button>'+
+      '<button class="chip red'+(!j.paid?" on":"")+'" onclick="setPaid(false)">まだもらっていない</button></div>'+
+    (j.paid?'<label class="f">もらい方</label><div class="chips">'+["現金","振込","カード","ツケ（後日）"].map(function(m){
+        return '<button class="chip'+(j.payMethod===m?" on":"")+'" onclick="setPayMethod(\''+m+'\')">'+m+"</button>";
+      }).join("")+"</div>"+
+      '<label class="f">もらった日</label><input type="date" value="'+esc(j.paidDate||todayStr())+'" onchange="setPaidDate(this.value)" style="max-width:280px">':"")+
+  "</div>"+
+  '<h2>🔧 定番の工賃表（押すと上の表に足されます）</h2>'+
+  '<p class="muted" style="font-weight:700">金額は目安です。足したあと、単価の欄で自由に直せます。</p>'+
+  '<div class="preset-grid">'+LABOR_PRESETS.map(function(p,i){
+      return '<button class="preset" onclick="addPreset(\'工賃\','+i+')">'+esc(p[0])+'<br><span class="p">'+yen(p[1])+"</span></button>";
+    }).join("")+"</div>"+
+  '<h2>📦 よく使う部品（押すと足されます）</h2>'+
+  '<div class="preset-grid">'+PART_PRESETS.map(function(p,i){
+      return '<button class="preset" onclick="addPreset(\'部品\','+i+')">'+esc(p[0])+'<br><span class="p">'+yen(p[1])+"</span></button>";
+    }).join("")+"</div>"+
+  (unpaid.length?'<h2>⚠️ 未請求の一覧（'+unpaid.length+"件・"+yen(unpaidSum)+"）</h2>"+
+    '<div class="grid g2">'+unpaid.map(miniJob).join("")+"</div>":"");
+}
+function billingJob(){return findJob(billingJobId)}
+function updateItem(i,field,value){
+  var j=billingJob(); if(!j)return;
+  snapshot();
+  j.items[i][field]=(field==="qty"||field==="price")?num(value):value;
+  save(); renderBilling(); renderNav();
+}
+function addItem(kind){
+  var j=billingJob(); if(!j)return;
+  snapshot(); j.items.push({name:kind==="部品"?"部品名":"作業工賃",kind:kind,qty:1,price:0});
+  save(); renderBilling();
+}
+function addPreset(kind,i){
+  var j=billingJob(); if(!j)return;
+  var p=(kind==="工賃"?LABOR_PRESETS:PART_PRESETS)[i];
+  snapshot(); j.items.push({name:p[0],kind:kind,qty:1,price:p[1]});
+  save(); renderBilling(); toast(p[0]+" を足しました",true);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function removeItem(i){
+  var j=billingJob(); if(!j)return;
+  snapshot(); var removed=j.items.splice(i,1)[0];
+  save(); renderBilling(); toast("「"+removed.name+"」を消しました",true);
+}
+function setPaid(paid){
+  var j=billingJob(); if(!j)return;
+  snapshot(); j.paid=paid; j.paidDate=paid?(j.paidDate||todayStr()):"";
+  if(paid&&!j.payMethod)j.payMethod="現金";
+  save(); renderAll(); toast(paid?"入金済みにしました。お疲れさまです！":"未請求に戻しました",true);
+}
+function setPayMethod(m){ var j=billingJob(); if(!j)return; snapshot(); j.payMethod=m; save(); renderBilling(); }
+function setPaidDate(d){ var j=billingJob(); if(!j)return; snapshot(); j.paidDate=d; save(); renderAll(); }
+
+/* 印刷（見積書・請求書・領収書） */
+function printDoc(kind){
+  var j=billingJob(); if(!j)return;
+  var tot=jobTotals(j), s=state.settings;
+  var rows=(j.items||[]).map(function(it){
+    return "<tr><td>"+esc(it.kind)+"</td><td>"+esc(it.name)+'</td><td class="r">'+esc(it.qty)+
+      '</td><td class="r">'+yen(it.price)+'</td><td class="r">'+yen(num(it.qty)*num(it.price))+"</td></tr>";
+  }).join("");
+  $("printPaper").innerHTML=
+    "<h2>"+kind+"</h2>"+
+    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px">'+
+      "<div><div style='font-size:22px;font-weight:900;border-bottom:2px solid #111;padding-bottom:4px'>"+
+        esc(j.customer.replace(/（見本）$/,""))+" 様</div>"+
+        "<div style='margin-top:10px'>車両："+esc(j.car||"")+(j.plate?"（"+esc(j.plate)+"）":"")+
+        (j.mileage?"<br>走行距離："+esc(j.mileage)+" km":"")+
+        "<br>作業内容："+esc((j.menus||[]).join("・"))+"</div></div>"+
+      "<div style='text-align:right'>発行日："+fmtDateY(todayStr())+"<br>"+
+        "<b style='font-size:19px'>"+esc(s.shop)+"</b>"+
+        (s.shopAddr?"<br>"+esc(s.shopAddr):"")+(s.shopTel?"<br>TEL "+esc(s.shopTel):"")+"</div></div>"+
+    (kind==="領収書"
+      ?'<p style="margin:22px 0 6px">下記の金額を確かに領収いたしました。</p>'
+      :'<p style="margin:22px 0 6px">下記のとおり'+(kind==="見積書"?"お見積もり申し上げます":"ご請求申し上げます")+"。</p>")+
+    '<div style="text-align:center;margin:10px 0"><span class="grand-line">合計金額 '+yen(tot.total)+"（税込み）</span></div>"+
+    "<table><tr><th>種類</th><th>品名</th><th class='r'>数量</th><th class='r'>単価</th><th class='r'>金額</th></tr>"+rows+
+    "<tr><td colspan='4' class='r'>小計</td><td class='r'>"+yen(tot.sub)+"</td></tr>"+
+    "<tr><td colspan='4' class='r'>消費税（"+(s.taxRate||10)+"％）</td><td class='r'>"+yen(tot.tax)+"</td></tr>"+
+    "<tr><td colspan='4' class='r'><b>合計</b></td><td class='r'><b>"+yen(tot.total)+"</b></td></tr></table>"+
+    (kind==="領収書"?"<p>但し書き：自動車整備代として"+(j.payMethod?"（"+esc(j.payMethod)+"）":"")+"</p>":"")+
+    (j.symptom?"<p>ご依頼内容："+esc(j.symptom)+"</p>":"")+
+    "<p style='margin-top:26px'>ありがとうございました。またのご来店をお待ちしております。</p>";
+  $("printOverlay").classList.add("on");
+}
+
+/* ================= お客さん・車の台帳 ================= */
+var custSearch="";
+function renderCustomers(){
+  $("view-customers").innerHTML=
+  "<h1>👥 お客さん・車の台帳</h1>"+
+  '<p class="lead">「前回何やった？」はここ。名前・ナンバー・電話の一部で探せます。</p>'+
+  '<input type="search" placeholder="🔍 名前・ナンバー・電話の一部で探す" value="'+esc(custSearch)+
+  '" oninput="custSearch=this.value;renderCustomerList()" style="font-size:21px">';
+  var div=document.createElement("div"); div.id="customerList"; div.style.marginTop="14px";
+  $("view-customers").appendChild(div);
+  renderCustomerList();
+}
+function renderCustomerList(){
+  var q=custSearch.trim().toLowerCase();
+  var map={};
+  state.vehicles.forEach(function(v){
+    if(!map[v.customer])map[v.customer]={name:v.customer,phone:v.phone||"",vehicles:[],jobs:[]};
+    map[v.customer].vehicles.push(v); if(v.phone)map[v.customer].phone=v.phone;
+  });
+  state.jobs.forEach(function(j){
+    if(!map[j.customer])map[j.customer]={name:j.customer,phone:j.phone||"",vehicles:[],jobs:[]};
+    map[j.customer].jobs.push(j); if(j.phone)map[j.customer].phone=j.phone;
+  });
+  var list=Object.keys(map).map(function(k){return map[k]}).filter(function(c){
+    if(!q)return true;
+    var hay=(c.name+" "+c.phone+" "+c.vehicles.map(function(v){return v.car+" "+v.plate}).join(" ")+
+      " "+c.jobs.map(function(j){return j.car+" "+j.plate}).join(" ")).toLowerCase();
+    return hay.indexOf(q)>=0;
+  }).sort(function(a,b){
+    var la=a.jobs.length?a.jobs.map(function(j){return j.date}).sort().pop():"";
+    var lb=b.jobs.length?b.jobs.map(function(j){return j.date}).sort().pop():"";
+    return la<lb?1:-1;
+  });
+  $("customerList").innerHTML=list.length?'<div class="grid g2">'+list.map(function(c){
+    var spent=c.jobs.filter(function(j){return j.paid}).reduce(function(a,j){return a+jobTotals(j).total},0);
+    var unpaid=c.jobs.filter(isUnpaid).reduce(function(a,j){return a+jobTotals(j).total},0);
+    var nextInsp=c.vehicles.filter(function(v){return v.inspection})
+      .sort(function(a,b){return daysUntil(a.inspection)-daysUntil(b.inspection)})[0];
+    var last=c.jobs.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
+    return '<div class="card"><div class="job-head"><span class="who" style="font-size:25px;font-weight:900">'+
+      esc(c.name)+(c.name.indexOf("見本")>=0?' <span class="sample-tag">見本</span>':"")+"</span>"+
+      (c.phone?'<span class="pill blue">☎ '+esc(c.phone)+"</span>":"")+"</div>"+
+      c.vehicles.map(function(v){
+        var d=daysUntil(v.inspection);
+        return '<div style="margin:5px 0">🚗 <b>'+esc(v.car||"車")+"</b> "+(v.plate?'<span class="plate">'+esc(v.plate)+"</span>":"")+
+          (v.mileage?' <span class="muted">'+esc(v.mileage)+" km</span>":"")+
+          (v.inspection?'<br><span class="muted">車検 '+fmtDateY(v.inspection)+"</span> "+
+            (d<0?'<span class="pill red">期限切れ</span>':d<=30?'<span class="pill orange">あと'+d+"日</span>":'<span class="pill green">あと'+d+"日</span>"):"")+
+          (v.oilDue?'<br><span class="muted">次のオイル交換の目安 '+fmtDate(v.oilDue)+"</span>"+
+            (daysUntil(v.oilDue)<=14?' <span class="pill orange">そろそろ</span>':""):"")+"</div>";
+      }).join("")+
+      '<div class="muted" style="font-weight:700">来店 '+c.jobs.length+" 回 ／ お支払い済み合計 "+yen(spent)+
+      (unpaid?' ／ <span style="color:var(--red)">未請求 '+yen(unpaid)+"</span>":"")+"</div>"+
+      (last?'<div style="margin-top:4px">前回：'+fmtDate(last.date)+" "+esc((last.menus||[]).join("・"))+" "+statusPill(last.status)+"</div>":"")+
+      (c.jobs.length?'<details><summary>これまでの作業を全部見る（'+c.jobs.length+"件）</summary>"+
+        c.jobs.slice().sort(function(a,b){return a.date<b.date?1:-1}).map(function(j){
+          return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+fmtDateY(j.date)+"</b> "+
+            esc((j.menus||[]).join("・"))+" "+statusPill(j.status)+
+            (j.paid?' <span class="pill green">入金済み</span>':isUnpaid(j)?' <span class="pill red">未請求</span>':"")+
+            '<br><span class="muted">'+esc(j.car||"")+(j.mileage?" ／ "+esc(j.mileage)+" km":"")+
+            (j.symptom?" ／ "+esc(j.symptom):"")+"</span>"+
+            '<br><span class="money">'+yen(jobTotals(j).total)+'</span> <button class="btn small" onclick="openJob(\''+j.id+'\')">伝票を見る</button></div>';
+        }).join("")+"</details>":"")+
+      "</div>";
+  }).join("")+"</div>"
+  :'<div class="empty">見つかりませんでした。名前の一部だけでも探せます。</div>';
+}
+</script>
+<script>
+/* ================= 車検・定期管理 ================= */
+function inspClass(d){ return d===null?"":d<0?"over":d<=14?"soon14":d<=30?"soon30":d<=60?"soon60":""; }
+function renderInspection(){
+  var list=state.vehicles.slice().sort(function(a,b){
+    var da=daysUntil(a.inspection), db=daysUntil(b.inspection);
+    if(da===null)return 1; if(db===null)return -1; return da-db;
+  });
+  var overdue=list.filter(function(v){var d=daysUntil(v.inspection);return d!==null&&d<0}).length;
+  var soon=list.filter(function(v){var d=daysUntil(v.inspection);return d!==null&&d>=0&&d<=30}).length;
+  var oilSoon=state.vehicles.filter(function(v){var d=daysUntil(v.oilDue);return d!==null&&d<=30});
+  $("view-inspection").innerHTML=
+  "<h1>🚗 車検・定期管理</h1>"+
+  '<p class="lead">車検が近い順に並んでいます。<span class="pill red">赤＝2週間以内</span> <span class="pill orange">橙＝1か月以内</span> <span class="pill yellow">黄＝2か月以内</span>。電話したら「電話した」ボタンを押してください。</p>'+
+  '<div class="comment">💬 ひとこと：'+(overdue?"車検の期限が過ぎた車が "+overdue+" 台あります。まず電話しましょう。"
+    :soon?"1か月以内に車検の人が "+soon+" 人。予約の電話は早いほど喜ばれます。"
+    :"近い車検はありません。オイル交換の声かけも忘れずに。")+"</div>"+
+  '<div class="grid g2">'+list.map(function(v){
+    var d=daysUntil(v.inspection);
+    return '<div class="card insp '+inspClass(d)+'">'+
+      '<div class="row between"><span class="big">'+esc(v.customer)+(v.sample?' <span class="sample-tag">見本</span>':"")+"</span>"+
+      (d===null?'<span class="pill gray">車検の日 未登録</span>'
+        :d<0?'<span class="days" style="color:var(--red)">期限切れ '+(-d)+"日</span>"
+        :'<span class="days" style="color:'+(d<=14?"var(--red)":d<=30?"var(--orange)":"var(--green)")+'">あと'+d+"日</span>")+"</div>"+
+      '<div>🚗 <b>'+esc(v.car||"車")+"</b> "+(v.plate?'<span class="plate">'+esc(v.plate)+"</span>":"")+
+      (v.phone?' <span class="pill blue" style="font-size:18px">☎ '+esc(v.phone)+"</span>":"")+"</div>"+
+      '<div class="grid g3" style="gap:8px">'+
+        '<div><label class="f">車検の満了日</label><input type="date" value="'+esc(v.inspection||"")+'" onchange="setVehicleDate(\''+v.id+"','inspection',this.value)\"></div>"+
+        '<div><label class="f">次のオイル交換</label><input type="date" value="'+esc(v.oilDue||"")+'" onchange="setVehicleDate(\''+v.id+"','oilDue',this.value)\"></div>"+
+        '<div><label class="f">タイヤ交換の目安</label><input type="date" value="'+esc(v.tireDue||"")+'" onchange="setVehicleDate(\''+v.id+"','tireDue',this.value)\"></div>"+
+      "</div>"+
+      (v.oilDue&&daysUntil(v.oilDue)<=14?'<div style="margin-top:6px"><span class="pill orange">🛢 オイル交換 '+(daysUntil(v.oilDue)<0?"の時期を過ぎています":"まであと"+daysUntil(v.oilDue)+"日")+"</span></div>":"")+
+      (v.tireDue&&daysUntil(v.tireDue)<=30?'<div style="margin-top:6px"><span class="pill yellow">🛞 タイヤ交換の目安 '+fmtDate(v.tireDue)+"</span></div>":"")+
+      '<label class="f">電話のメモ</label>'+
+      '<div class="row"><input type="text" id="memo-'+v.id+'" value="'+esc(v.contactMemo||"")+'" placeholder="例：留守電に伝言／金曜に入庫予定" style="flex:1;min-width:200px">'+
+      '<button class="btn small" onclick="saveContactMemo(\''+v.id+'\')">メモを保存</button>'+
+      '<button class="btn small green" onclick="markContacted(\''+v.id+'\')">📞 電話した</button></div>'+
+      (v.contacted?'<div class="muted small" style="font-weight:800;margin-top:4px">最後に電話した日：'+fmtDateY(v.contacted)+"</div>":"")+
+      '<div class="row" style="margin-top:8px"><button class="btn small" onclick="startJobForVehicle(\''+v.id+'\')">🚙 この車を受付する</button>'+
+      '<button class="btn small danger" onclick="deleteVehicle(\''+v.id+'\')">台帳から消す</button></div>'+
+      "</div>";
+  }).join("")+"</div>"+
+  (oilSoon.length?'<h2>🛢 オイル交換が近い人（30日以内）</h2><div class="grid g3">'+oilSoon.map(function(v){
+      var d=daysUntil(v.oilDue);
+      return '<div class="card"><b class="big">'+esc(v.customer)+"</b><br>"+esc(v.car||"")+" ／ "+esc(v.plate||"")+
+        '<br><span class="pill '+(d<0?"red":"orange")+'">'+(d<0?"時期を過ぎています":"あと"+d+"日")+"（"+fmtDate(v.oilDue)+"）</span>"+
+        (v.phone?'<br><span class="muted">☎ '+esc(v.phone)+"</span>":"")+"</div>";
+    }).join("")+"</div>":"")+
+  '<h2>➕ 車を台帳に足す</h2><div class="card"><div class="grid g3">'+
+    '<div><label class="f">お客さんの名前</label><input type="text" id="nvCustomer" placeholder="例：山田さん"></div>'+
+    '<div><label class="f">電話番号</label><input type="tel" id="nvPhone" placeholder="090-…"></div>'+
+    '<div><label class="f">車の名前</label><input type="text" id="nvCar" placeholder="例：軽トラ" list="carList2"><datalist id="carList2">'+
+      CAR_SUGGEST.map(function(c){return '<option value="'+c+'">'}).join("")+"</datalist></div>"+
+    '<div><label class="f">ナンバー</label><input type="text" id="nvPlate" placeholder="〇〇 580 あ 12-34"></div>'+
+    '<div><label class="f">車検の満了日</label><input type="date" id="nvInspection"></div>'+
+    '<div><label class="f">次のオイル交換の目安</label><input type="date" id="nvOil"></div>'+
+  '</div><button class="btn primary" style="margin-top:14px;font-size:20px" onclick="addVehicle()">台帳に足す</button></div>';
+}
+function findVehicle(id){return state.vehicles.filter(function(v){return v.id===id})[0]}
+function setVehicleDate(id,field,value){
+  var v=findVehicle(id); if(!v)return;
+  snapshot(); v[field]=value; save(); renderAll(); toast("日付を保存しました",true);
+}
+function saveContactMemo(id){
+  var v=findVehicle(id); if(!v)return;
+  snapshot(); v.contactMemo=$("memo-"+id).value.trim(); save(); renderAll(); toast("電話メモを保存しました",true);
+}
+function markContacted(id){
+  var v=findVehicle(id); if(!v)return;
+  snapshot(); v.contacted=todayStr();
+  if($("memo-"+id))v.contactMemo=$("memo-"+id).value.trim();
+  save(); renderAll(); toast(v.customer+" に電話した、と記録しました",true);
+}
+function startJobForVehicle(id){
+  var v=findVehicle(id); if(!v)return;
+  openWizard();
+  wiz.customer=v.customer.replace(/（見本）$/,""); wiz.phone=v.phone||"";
+  wiz.car=v.car||""; wiz.plate=v.plate||""; wiz.mileage=v.mileage||"";
+  wiz.step=3; renderWizard();
+}
+function deleteVehicle(id){
+  var v=findVehicle(id); if(!v)return;
+  askConfirm("台帳から消しますか？",v.customer+" の "+(v.car||"車")+" を台帳から消します。過去の伝票は残ります。",function(){
+    snapshot(); state.vehicles=state.vehicles.filter(function(x){return x.id!==id});
+    save(); renderAll(); toast("台帳から消しました",true);
+  });
+}
+function addVehicle(){
+  var name=$("nvCustomer").value.trim();
+  if(!name){ toast("お客さんの名前を入れてください",false); $("nvCustomer").focus(); return; }
+  snapshot();
+  state.vehicles.push({id:uid(),customer:name,phone:$("nvPhone").value.trim(),car:$("nvCar").value.trim(),
+    plate:$("nvPlate").value.trim(),mileage:"",inspection:$("nvInspection").value,
+    oilDue:$("nvOil").value,tireDue:"",contactMemo:"",contacted:""});
+  save(); renderAll(); toast(name+" の車を台帳に足しました",true);
+}
+
+/* ================= 部品・在庫 ================= */
+function renderParts(){
+  var low=state.parts.filter(function(p){return num(p.stock)<=num(p.minStock)});
+  var waiting=state.orders.filter(function(o){return o.status==="注文済み"});
+  $("view-parts").innerHTML=
+  "<h1>📦 部品・在庫メモ</h1>"+
+  '<p class="lead">頼んだ部品と、よく使う部品の残り。数が減ったら「−」を押すだけです。</p>'+
+  '<div class="comment">💬 ひとこと：'+(low.length?"残りが少ない部品が "+low.length+" 種類あります。まとめて注文すると送料が助かります。"
+    :waiting.length?"届くのを待っている部品が "+waiting.length+" 件あります。":"在庫は足りています。")+"</div>"+
+  '<h2>🚚 部品の注文メモ</h2>'+
+  (state.orders.length?'<div class="grid g2">'+state.orders.map(function(o){
+      return '<div class="card"><div class="row between"><span class="big">'+esc(o.name)+(o.sample?' <span class="sample-tag">見本</span>':"")+"</span>"+
+        (o.status==="届いた"?'<span class="pill green">✅ 届いた</span>':'<span class="pill orange">🚚 注文済み・待ち</span>')+"</div>"+
+        '<div class="muted" style="font-weight:700">'+fmtDate(o.date)+" 注文 ／ "+esc(o.qty)+"個"+
+        (o.supplier?" ／ "+esc(o.supplier):"")+(o.plate?" ／ 車 "+esc(o.plate):"")+"</div>"+
+        '<div class="row" style="margin-top:8px">'+
+        (o.status!=="届いた"?'<button class="btn green" onclick="setOrderStatus(\''+o.id+'\',\'届いた\')">✅ 届いた</button>'
+          :'<button class="btn" onclick="setOrderStatus(\''+o.id+'\',\'注文済み\')">まだ届いていないに戻す</button>')+
+        '<button class="btn danger" onclick="deleteOrder(\''+o.id+'\')">消す</button></div></div>';
+    }).join("")+"</div>":'<div class="empty">注文メモはありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 部品を注文したら、ここにメモ</h3><div class="grid g4">'+
+    '<div><label class="f">部品の名前</label><input type="text" id="noName" placeholder="例：ブレーキパッド"></div>'+
+    '<div><label class="f">いくつ</label><input type="number" id="noQty" value="1" min="1"></div>'+
+    '<div><label class="f">頼んだ先（仕入先）</label><input type="text" id="noSupplier" placeholder="例：〇〇部品商会"></div>'+
+    '<div><label class="f">どの車の分？（ナンバー）</label><input type="text" id="noPlate" placeholder="空でもOK"></div>'+
+  '</div><button class="btn primary" style="margin-top:12px" onclick="addOrder()">注文メモを足す</button></div>'+
+  '<h2>🧰 よく使う部品の在庫</h2>'+
+  '<div class="grid g3">'+state.parts.map(function(p){
+      var isLow=num(p.stock)<=num(p.minStock);
+      return '<div class="card"'+(isLow?' style="border-color:var(--red);background:var(--red-bg)"':"")+'>'+
+        '<div class="big">'+esc(p.name)+(p.sample?' <span class="sample-tag">見本</span>':"")+"</div>"+
+        '<div class="muted" style="font-weight:700">'+(p.supplier?"仕入先："+esc(p.supplier)+" ／ ":"")+"これ以下で注文："+esc(p.minStock)+esc(p.unit||"個")+"</div>"+
+        (isLow?'<div><span class="pill red">⚠️ 残りが少ない。注文しましょう</span></div>':"")+
+        '<div class="row" style="margin-top:10px;justify-content:center">'+
+        '<button class="stock-btn" onclick="changeStock(\''+p.id+'\',-1)" aria-label="1つ減らす">−</button>'+
+        '<span style="font-size:42px;font-weight:900;min-width:110px;text-align:center">'+esc(p.stock)+'<span style="font-size:19px">'+esc(p.unit||"個")+"</span></span>"+
+        '<button class="stock-btn" onclick="changeStock(\''+p.id+'\',1)" aria-label="1つ増やす">＋</button></div>'+
+        '<div class="row" style="justify-content:center"><button class="btn small danger" onclick="deletePart(\''+p.id+'\')">この部品を消す</button></div></div>';
+    }).join("")+"</div>"+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 在庫に部品を足す</h3><div class="grid g4">'+
+    '<div><label class="f">部品の名前</label><input type="text" id="npName" placeholder="例：オイルフィルター"></div>'+
+    '<div><label class="f">いま何個ある？</label><input type="number" id="npStock" value="1" min="0"></div>'+
+    '<div><label class="f">単位</label><select id="npUnit"><option>個</option><option>本</option><option>缶</option><option>セット</option><option>L</option></select></div>'+
+    '<div><label class="f">仕入先</label><input type="text" id="npSupplier" placeholder="例：〇〇部品商会"></div>'+
+  '</div><button class="btn primary" style="margin-top:12px" onclick="addPart()">在庫に足す</button></div>';
+}
+function setOrderStatus(id,st){
+  var o=state.orders.filter(function(x){return x.id===id})[0]; if(!o)return;
+  snapshot(); o.status=st; save(); renderAll();
+  toast(st==="届いた"?"「"+o.name+"」が届いた、と記録しました":"注文済みに戻しました",true);
+}
+function deleteOrder(id){
+  snapshot(); state.orders=state.orders.filter(function(x){return x.id!==id});
+  save(); renderAll(); toast("注文メモを消しました",true);
+}
+function addOrder(){
+  var name=$("noName").value.trim();
+  if(!name){ toast("部品の名前を入れてください",false); $("noName").focus(); return; }
+  snapshot();
+  state.orders.unshift({id:uid(),date:todayStr(),name:name,qty:num($("noQty").value)||1,
+    supplier:$("noSupplier").value.trim(),plate:$("noPlate").value.trim(),status:"注文済み"});
+  save(); renderAll(); toast("「"+name+"」の注文メモを足しました",true);
+}
+function changeStock(id,delta){
+  var p=state.parts.filter(function(x){return x.id===id})[0]; if(!p)return;
+  snapshot(); p.stock=Math.max(0,num(p.stock)+delta); save(); renderAll();
+}
+function deletePart(id){
+  var p=state.parts.filter(function(x){return x.id===id})[0]; if(!p)return;
+  askConfirm("部品を消しますか？","「"+p.name+"」を在庫メモから消します。",function(){
+    snapshot(); state.parts=state.parts.filter(function(x){return x.id!==id});
+    save(); renderAll(); toast("部品を消しました",true);
+  });
+}
+function addPart(){
+  var name=$("npName").value.trim();
+  if(!name){ toast("部品の名前を入れてください",false); $("npName").focus(); return; }
+  snapshot();
+  state.parts.push({id:uid(),name:name,stock:num($("npStock").value),unit:$("npUnit").value,
+    supplier:$("npSupplier").value.trim(),minStock:1});
+  save(); renderAll(); toast("「"+name+"」を在庫に足しました",true);
+}
+
+/* ================= 代車・預かり ================= */
+function renderLoaner(){
+  var kept=state.jobs.filter(function(j){return j.status!=="納車済み"});
+  $("view-loaner").innerHTML=
+  "<h1>🔑 代車・預かり管理</h1>"+
+  '<p class="lead">「代車、誰に貸してたっけ？」をなくすための画面です。</p>'+
+  '<h2>🚗 代車</h2>'+
+  (state.loaners.length?'<div class="grid g2">'+state.loaners.map(function(l){
+      var d=daysUntil(l.dueDate);
+      return '<div class="card"><div class="row between"><span class="big">'+esc(l.car)+(l.sample?' <span class="sample-tag">見本</span>':"")+"</span>"+
+        (l.status==="貸出中"?'<span class="pill orange">貸出中</span>':'<span class="pill green">工場にある</span>')+"</div>"+
+        (l.plate?'<span class="plate">'+esc(l.plate)+"</span>":"")+
+        (l.status==="貸出中"
+          ?'<div style="margin-top:8px">貸している人：<b>'+esc(l.to||"—")+"</b>"+(l.phone?"（☎ "+esc(l.phone)+"）":"")+
+            "<br>貸した日："+fmtDate(l.outDate)+" ／ 返ってくる予定："+fmtDate(l.dueDate)+
+            (d!==null&&d<0?' <span class="pill red">予定を過ぎています</span>':d===0?' <span class="pill orange">今日返却予定</span>':"")+"</div>"+
+            '<button class="btn green" style="margin-top:10px" onclick="returnLoaner(\''+l.id+'\')">✅ 返ってきた</button>'
+          :'<div style="margin-top:10px"><label class="f">誰に貸しますか？</label>'+
+            '<input type="text" id="lendTo-'+l.id+'" placeholder="例：山田さん">'+
+            '<label class="f">返ってくる予定</label><input type="date" id="lendDue-'+l.id+'" value="'+addDays(todayStr(),2)+'">'+
+            '<button class="btn orange" style="margin-top:10px" onclick="lendLoaner(\''+l.id+'\')">🔑 貸し出す</button></div>')+
+        ' <button class="btn danger" style="margin-top:10px" onclick="deleteLoaner(\''+l.id+'\')">消す</button></div>';
+    }).join("")+"</div>":'<div class="empty">代車が登録されていません。下から足してください。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 代車を足す</h3><div class="grid g2">'+
+    '<div><label class="f">代車の名前</label><input type="text" id="nlCar" placeholder="例：代車 ミラ"></div>'+
+    '<div><label class="f">ナンバー</label><input type="text" id="nlPlate" placeholder="〇〇 580 さ 10-10"></div>'+
+  '</div><button class="btn primary" style="margin-top:12px" onclick="addLoaner()">代車を足す</button></div>'+
+  '<h2>🅿️ いま預かっている車（'+kept.length+"台）</h2>"+
+  (kept.length?'<div class="grid g2">'+kept.map(miniJob).join("")+"</div>"
+    :'<div class="empty">預かっている車はありません。</div>');
+}
+function lendLoaner(id){
+  var l=state.loaners.filter(function(x){return x.id===id})[0]; if(!l)return;
+  var to=$("lendTo-"+id).value.trim();
+  if(!to){ toast("誰に貸すか入れてください",false); $("lendTo-"+id).focus(); return; }
+  snapshot(); l.status="貸出中"; l.to=to; l.outDate=todayStr(); l.dueDate=$("lendDue-"+id).value;
+  var cust=knownCustomers().filter(function(c){return c.name.indexOf(to)===0})[0];
+  l.phone=cust?cust.phone:"";
+  save(); renderAll(); toast(l.car+" を "+to+" に貸し出しました",true);
+}
+function returnLoaner(id){
+  var l=state.loaners.filter(function(x){return x.id===id})[0]; if(!l)return;
+  snapshot(); l.status="工場にある"; l.to=""; l.phone=""; l.outDate=""; l.dueDate="";
+  save(); renderAll(); toast(l.car+" が返ってきました",true);
+}
+function deleteLoaner(id){
+  snapshot(); state.loaners=state.loaners.filter(function(x){return x.id!==id});
+  save(); renderAll(); toast("代車を消しました",true);
+}
+function addLoaner(){
+  var car=$("nlCar").value.trim();
+  if(!car){ toast("代車の名前を入れてください",false); $("nlCar").focus(); return; }
+  snapshot();
+  state.loaners.push({id:uid(),car:car,plate:$("nlPlate").value.trim(),to:"",phone:"",outDate:"",dueDate:"",status:"工場にある"});
+  save(); renderAll(); toast(car+" を足しました",true);
+}
+</script>
+<script>
+/* ================= 連絡先（鹿児島） ================= */
+var CONTACT_CATS=["車検・登録","ディーラー","部品商","レッカー・保険","その他"];
+function mkContact(o){
+  return {id:uid(),name:o.name,cat:o.cat||"その他",when:o.when||"",tel:o.tel||"",addr:o.addr||"",
+    hours:o.hours||"",holiday:o.holiday||"",newYear:o.newYear||"",
+    closed:o.closed||[],nth:o.nth||[],nyStart:o.nyStart||"",nyEnd:o.nyEnd||"",nyConfirmed:!!o.nyConfirmed};
+}
+function seedContacts(){
+  return [
+    mkContact({name:"鹿児島運輸支局 谷山港庁舎",cat:"車検・登録",when:"普通車の車検・登録・名義変更",
+      tel:"050-5540-2089",addr:"鹿児島市谷山港2-4-1",hours:"平日 8:45–11:45／13:00–16:00",
+      holiday:"土日祝休み",newYear:"12/29–1/3 休み",closed:[0,6],nyStart:"12-29",nyEnd:"01-03",nyConfirmed:true}),
+    mkContact({name:"軽自動車検査協会 鹿児島事務所",cat:"車検・登録",when:"軽自動車の車検",
+      tel:"050-3816-1761",addr:"鹿児島市谷山港2-4-38",hours:"平日 8:45–11:45／13:00–16:00",
+      holiday:"土日祝休み",newYear:"12/29–1/3 休み",closed:[0,6],nyStart:"12-29",nyEnd:"01-03",nyConfirmed:true}),
+    mkContact({name:"全国軽自動車協会連合会 鹿児島事務所",cat:"車検・登録",when:"軽自動車の登録・届出の相談",
+      tel:"099-261-4011",addr:"鹿児島市谷山港2-4-42",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
+    mkContact({name:"鹿児島地域振興局 自動車税課",cat:"車検・登録",when:"自動車税の相談・納税証明",
+      tel:"099-261-5611",addr:"鹿児島市谷山港2-5-1",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
+    mkContact({name:"鹿児島トヨタ",cat:"ディーラー",when:"トヨタ車の部品注文・修理の相談",
+      tel:"099-223-6170",addr:"鹿児島市西千石町1-28",hours:"9:30–18:00",
+      holiday:"月曜（祝日の場合は翌日）・第2/第3火曜・GW・夏季休み",
+      newYear:"年末年始休み（12/28–1/4の案内例あり・要確認）",closed:[1],nth:["2-2","3-2"],nyStart:"12-28",nyEnd:"01-04"}),
+    mkContact({name:"鹿児島日産 中央店",cat:"ディーラー",when:"日産車の部品注文・修理の相談",
+      tel:"099-227-2332",addr:"鹿児島市南林寺町31-1",hours:"10:00–18:00",
+      holiday:"毎週水曜・第2/第3火曜休み",newYear:"要確認",closed:[3],nth:["2-2","3-2"]}),
+    mkContact({name:"鹿児島日産 西千石店",cat:"ディーラー",when:"日産車の部品注文・修理の相談",
+      tel:"099-223-8112",addr:"鹿児島市西千石町7-5",hours:"10:00–18:00",
+      holiday:"毎週水曜・第2/第3火曜休み",newYear:"要確認",closed:[3],nth:["2-2","3-2"]}),
+    mkContact({name:"鹿児島ダイハツ 郡元店",cat:"ディーラー",when:"ダイハツ車（軽）の部品注文・修理の相談",
+      tel:"099-256-8111",addr:"鹿児島市東郡元町11-14",hours:"10:00–18:00",
+      holiday:"毎週水曜・第2火曜休み",newYear:"年末年始休業の案内例 12/27–1/3（要確認）",
+      closed:[3],nth:["2-2"],nyStart:"12-27",nyEnd:"01-03"}),
+    mkContact({name:"鹿児島ダイハツ 谷山店",cat:"ディーラー",when:"ダイハツ車（軽）の部品注文・修理の相談",
+      tel:"099-266-1111",addr:"鹿児島市谷山中央6-30-5",hours:"10:00–18:00",
+      holiday:"毎週水曜・第2火曜休み",newYear:"年末年始休業の案内例 12/27–1/3（要確認）",
+      closed:[3],nth:["2-2"],nyStart:"12-27",nyEnd:"01-03"}),
+    mkContact({name:"鹿児島トヨペット 南栄店",cat:"ディーラー",when:"トヨタ車の部品注文・修理の相談",
+      tel:"099-267-6222",addr:"鹿児島市南栄5-10-23",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
+    mkContact({name:"トヨタカローラ鹿児島",cat:"ディーラー",when:"トヨタ車の部品注文・修理の相談",
+      tel:"",addr:"鹿児島市東郡元町15-18",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
+    mkContact({name:"スズキ自販鹿児島",cat:"ディーラー",when:"スズキ車（軽）の部品注文・修理の相談",
+      tel:"",addr:"",hours:"ショールーム 10:00–18:00／サービス受付 10:00–17:30",
+      holiday:"毎週水曜・第2火曜（5・12・1月を除く）・GW・お盆休み",newYear:"年末年始休み（日程は要確認）",
+      closed:[3],nth:["2-2"]}),
+    mkContact({name:"南九州マツダ",cat:"ディーラー",when:"マツダ車の部品注文・修理の相談",
+      tel:"",addr:"",hours:"9:30–18:15",holiday:"火曜・第1/第3水曜休み",newYear:"要確認",
+      closed:[2],nth:["1-3","3-3"]})
+  ];
+}
+function inMonthDayRange(md,start,end){
+  if(!start||!end)return false;
+  if(start<=end)return md>=start&&md<=end;
+  return md>=start||md<=end;
+}
+function openStatus(c){
+  var now=new Date(), wd=now.getDay(), nth=Math.ceil(now.getDate()/7);
+  var md=pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  if(inMonthDayRange(md,c.nyStart,c.nyEnd)){
+    return c.nyConfirmed?{label:"今日は休み",cls:"red"}:{label:"要確認（年末年始）",cls:"yellow"};
+  }
+  if((c.closed||[]).indexOf(wd)>=0)return {label:"今日は休み",cls:"red"};
+  if((c.nth||[]).indexOf(nth+"-"+wd)>=0)return {label:"今日は休み",cls:"red"};
+  if(!(c.closed||[]).length&&!(c.nth||[]).length)return {label:"要確認",cls:"yellow"};
+  return {label:"開いてる",cls:"green"};
+}
+function newYearSeason(){
+  var d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  return (m===12&&day>=15)||(m===1&&day<=7);
+}
+function newYearBanner(){
+  if(!newYearSeason()||!state.contacts)return "";
+  var items=state.contacts.filter(function(c){return c.newYear});
+  return '<div class="card" style="border-color:var(--orange);background:var(--orange-bg);margin:12px 0">'+
+    '<div class="row between"><span class="big">🎍 年末年始の休み確認</span>'+
+    '<button class="btn orange" onclick="go(\'contacts\')">☎️ 連絡先を見る</button></div>'+
+    '<p style="font-weight:800;margin:6px 0">車検場やディーラーは年末年始に休みます。部品の注文や車検の予約は早めに。'+
+    '日程は変わることがあるので、<b>行く前に電話で確認</b>してください。</p>'+
+    '<div class="grid g2">'+items.slice(0,8).map(function(c){
+      var st=openStatus(c);
+      return '<div style="font-weight:700">・'+esc(c.name)+' <span class="pill '+st.cls+'">'+st.label+"</span><br>"+
+        '<span class="muted">　年末年始：'+esc(c.newYear)+(c.tel?" ／ ☎ "+esc(c.tel):" ／ 電話 要確認")+"</span></div>";
+    }).join("")+"</div></div>";
+}
+var contactCat="全部", contactSearch="", contactOpenId=null;
+var editContactId=null, editClosed=[], editNth=[];
+var CONTACT_FRAMES=[
+  {name:"ホンダのお店",cat:"ディーラー",when:"ホンダ車の部品注文・修理の相談"},
+  {name:"スバルのお店",cat:"ディーラー",when:"スバル車の部品注文・修理の相談"},
+  {name:"三菱のお店",cat:"ディーラー",when:"三菱車の部品注文・修理の相談"},
+  {name:"いつもの部品商",cat:"部品商",when:"部品注文（いつもの頼み先）"},
+  {name:"タイヤの仕入先",cat:"部品商",when:"タイヤの注文・組み替えの相談"},
+  {name:"レッカー会社",cat:"レッカー・保険",when:"動かない車の引き取り"},
+  {name:"保険会社・代理店",cat:"レッカー・保険",when:"事故の連絡・保険修理の相談"}
+];
+function renderContacts(){
+  if(!state.contacts)state.contacts=seedContacts();
+  var cats=["全部"].concat(CONTACT_CATS);
+  $("view-contacts").innerHTML=
+  "<h1>☎️ 連絡先（鹿児島）</h1>"+
+  '<p class="lead">名前を押すと電話番号が大きく出ます。営業時間や休みは変わることがあるので、<b>行く前に電話で確認</b>してください。</p>'+
+  '<div class="row"><input type="search" placeholder="🔍 名前・住所で探す" value="'+esc(contactSearch)+
+  '" oninput="contactSearch=this.value;renderContactList()" style="flex:1;min-width:220px;font-size:20px">'+
+  '<button class="btn primary" onclick="openContactForm(null)">➕ 連絡先を足す</button>'+
+  '<button class="btn" onclick="printContacts()">🖨 一覧を印刷</button></div>'+
+  '<div class="chips">'+cats.map(function(c){
+      var n=c==="全部"?state.contacts.length:state.contacts.filter(function(x){return x.cat===c}).length;
+      return '<button class="chip'+(contactCat===c?" on":"")+'" onclick="contactCat=\''+c+'\';renderContacts()">'+c+"（"+n+"）</button>";
+    }).join("")+"</div>"+
+  '<div id="contactList"></div>'+
+  '<h2>📌 まだ登録していない枠</h2>'+
+  '<p class="muted" style="font-weight:800">電話番号が分かったら、押して登録してください。番号は勝手に入れていません。</p>'+
+  '<div class="grid g3">'+CONTACT_FRAMES.map(function(f,i){
+      return '<button class="qbtn" onclick="openContactFrame('+i+')">➕ '+esc(f.name)+
+        '<br><span class="muted small">'+esc(f.when)+"</span></button>";
+    }).join("")+"</div>"+
+  '<div id="contactForm"></div>';
+  renderContactList();
+}
+function renderContactList(){
+  var q=contactSearch.trim().toLowerCase();
+  var list=state.contacts.filter(function(c){
+    if(contactCat!=="全部"&&c.cat!==contactCat)return false;
+    if(q&&(c.name+" "+c.addr+" "+c.when).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  $("contactList").innerHTML=list.length?'<div class="grid g2">'+list.map(function(c){
+    var st=openStatus(c), open=contactOpenId===c.id;
+    return '<div class="card"><button class="mini" style="border:none;background:none;padding:0" onclick="toggleContact(\''+c.id+'\')">'+
+      '<span class="who" style="font-size:23px">'+esc(c.name)+'</span> <span class="pill '+st.cls+'">'+st.label+"</span>"+
+      '<br><span class="pill blue">'+esc(c.cat)+'</span> <span style="font-weight:800">👉 '+esc(c.when||"")+"</span>"+
+      (c.addr?'<br><span class="muted">📍 '+esc(c.addr)+"</span>":"")+"</button>"+
+      (open
+        ?'<div style="text-align:center;margin:12px 0">'+
+          (c.tel?'<div style="font-size:46px;font-weight:900;letter-spacing:.03em;word-break:break-all">☎ '+esc(c.tel)+"</div>"+
+            '<div class="row" style="justify-content:center"><a class="btn green" style="text-decoration:none;display:inline-flex;align-items:center" href="tel:'+esc(c.tel.replace(/-/g,""))+'">📞 電話をかける</a>'+
+            '<button class="btn" onclick="copyTel(\''+c.id+'\')">📋 番号をコピー</button></div>'
+            :'<div class="big" style="color:var(--yellow)">☎ 電話番号 要確認</div>'+
+             '<p class="muted" style="font-weight:800">分かったら下の「直す」から入れてください。</p>')+
+          "</div>"
+        :'<div class="muted" style="font-weight:800;margin-top:6px">'+(c.tel?"☎ "+esc(c.tel)+"（押すと大きく出ます）":"☎ 電話番号 要確認")+"</div>")+
+      '<div style="margin-top:8px;font-weight:700">🕐 営業時間：'+esc(c.hours||"要確認")+
+      "<br>🗓 定休日："+esc(c.holiday||"要確認")+
+      "<br>🎍 年末年始："+esc(c.newYear||"要確認")+"</div>"+
+      '<div class="row" style="margin-top:10px"><button class="btn small" onclick="openContactForm(\''+c.id+'\')">✏️ 直す</button>'+
+      '<button class="btn small danger" onclick="deleteContact(\''+c.id+'\')">消す</button></div></div>';
+  }).join("")+"</div>"
+  :'<div class="empty">この種類の連絡先はまだありません。下の枠から登録できます。</div>';
+}
+function toggleContact(id){ contactOpenId=contactOpenId===id?null:id; renderContactList(); }
+function copyTel(id){
+  var c=state.contacts.filter(function(x){return x.id===id})[0]; if(!c||!c.tel)return;
+  function done(){ toast("電話番号 "+c.tel+" をコピーしました",false); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(c.tel).then(done,function(){fallbackCopy(c.tel);done();});
+  }else{ fallbackCopy(c.tel); done(); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand("copy")}catch(e){} document.body.removeChild(ta);
+}
+function openContactFrame(i){
+  var f=CONTACT_FRAMES[i];
+  openContactForm(null,f);
+}
+var NTH_OPTIONS=[["1-2","第1火曜"],["2-2","第2火曜"],["3-2","第3火曜"],["1-3","第1水曜"],["2-3","第2水曜"],["3-3","第3水曜"]];
+function openContactForm(id,preset){
+  editContactId=id;
+  var c=id?state.contacts.filter(function(x){return x.id===id})[0]:null;
+  var v=c||{name:preset?preset.name:"",cat:preset?preset.cat:"その他",when:preset?preset.when:"",
+    tel:"",addr:"",hours:"",holiday:"",newYear:"",closed:[],nth:[],nyStart:"",nyEnd:"",nyConfirmed:false};
+  editClosed=(v.closed||[]).slice(); editNth=(v.nth||[]).slice();
+  if(currentView!=="contacts")go("contacts");
+  renderContacts();
+  $("contactForm").innerHTML=
+  '<div class="card" style="margin-top:16px;border-color:var(--blue)"><h2 style="margin-top:0">'+
+    (id?"✏️ 連絡先を直す":"➕ 連絡先を足す")+"</h2>"+
+    '<div class="grid g2">'+
+    '<div><label class="f">名前</label><input type="text" id="ctName" value="'+esc(v.name)+'"></div>'+
+    '<div><label class="f">種類</label><select id="ctCat">'+CONTACT_CATS.map(function(x){
+      return '<option'+(v.cat===x?" selected":"")+">"+x+"</option>";}).join("")+"</select></div>"+
+    '<div><label class="f">何の時に電話する？</label><input type="text" id="ctWhen" value="'+esc(v.when)+'" placeholder="例：部品注文"></div>'+
+    '<div><label class="f">電話番号</label><input type="tel" id="ctTel" value="'+esc(v.tel)+'" placeholder="分からなければ空でOK"></div>'+
+    '<div><label class="f">住所</label><input type="text" id="ctAddr" value="'+esc(v.addr)+'"></div>'+
+    '<div><label class="f">営業時間</label><input type="text" id="ctHours" value="'+esc(v.hours)+'" placeholder="例：10:00–18:00"></div>'+
+    '<div><label class="f">定休日（文字）</label><input type="text" id="ctHoliday" value="'+esc(v.holiday)+'" placeholder="例：毎週水曜・第2火曜休み"></div>'+
+    '<div><label class="f">年末年始（文字）</label><input type="text" id="ctNewYear" value="'+esc(v.newYear)+'" placeholder="例：12/29–1/3 休み"></div>'+
+    '<div><label class="f">年末年始の休み始め（月-日）</label><input type="text" id="ctNyStart" value="'+esc(v.nyStart)+'" placeholder="例：12-29"></div>'+
+    '<div><label class="f">年末年始の休み終わり（月-日）</label><input type="text" id="ctNyEnd" value="'+esc(v.nyEnd)+'" placeholder="例：01-03"></div>'+
+    "</div>"+
+    '<label class="f">毎週の定休日（「開いてる／今日は休み」の判定に使います）</label>'+
+    '<div class="chips" id="ctClosedChips"></div>'+
+    '<label class="f">月の何回目かの定休日</label><div class="chips" id="ctNthChips"></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn green" style="flex:2;font-size:20px" onclick="saveContact()">✅ 保存する</button>'+
+    '<button class="btn" style="flex:1" onclick="document.getElementById(\'contactForm\').innerHTML=\'\'">やめる</button></div></div>';
+  renderContactRuleChips();
+  $("contactForm").scrollIntoView({behavior:"smooth"});
+}
+function renderContactRuleChips(){
+  $("ctClosedChips").innerHTML=YOUBI.map(function(y,i){
+    return '<button class="chip'+(editClosed.indexOf(i)>=0?" red on":"")+'" onclick="toggleClosedDay('+i+')">'+y+"曜休み</button>";
+  }).join("");
+  $("ctNthChips").innerHTML=NTH_OPTIONS.map(function(o){
+    return '<button class="chip'+(editNth.indexOf(o[0])>=0?" red on":"")+'" onclick="toggleNthDay(\''+o[0]+'\')">'+o[1]+"休み</button>";
+  }).join("");
+}
+function toggleClosedDay(i){
+  var k=editClosed.indexOf(i); if(k>=0)editClosed.splice(k,1); else editClosed.push(i);
+  renderContactRuleChips();
+}
+function toggleNthDay(v){
+  var k=editNth.indexOf(v); if(k>=0)editNth.splice(k,1); else editNth.push(v);
+  renderContactRuleChips();
+}
+function saveContact(){
+  var name=$("ctName").value.trim();
+  if(!name){ toast("名前を入れてください",false); $("ctName").focus(); return; }
+  snapshot();
+  var data={name:name,cat:$("ctCat").value,when:$("ctWhen").value.trim(),tel:$("ctTel").value.trim(),
+    addr:$("ctAddr").value.trim(),hours:$("ctHours").value.trim(),holiday:$("ctHoliday").value.trim(),
+    newYear:$("ctNewYear").value.trim(),closed:editClosed.slice(),nth:editNth.slice(),
+    nyStart:$("ctNyStart").value.trim(),nyEnd:$("ctNyEnd").value.trim()};
+  if(editContactId){
+    var c=state.contacts.filter(function(x){return x.id===editContactId})[0];
+    if(c)Object.assign(c,data);
+  }else{
+    state.contacts.push(mkContact(data));
+  }
+  save(); renderAll(); toast("連絡先「"+name+"」を保存しました",true);
+}
+function deleteContact(id){
+  var c=state.contacts.filter(function(x){return x.id===id})[0]; if(!c)return;
+  askConfirm("連絡先を消しますか？","「"+c.name+"」を消します。間違えたら「↩ ひとつ戻す」で戻せます。",function(){
+    snapshot(); state.contacts=state.contacts.filter(function(x){return x.id!==id});
+    save(); renderAll(); toast("連絡先を消しました",true);
+  });
+}
+function printContacts(){
+  if(!state.contacts)state.contacts=seedContacts();
+  var html="<h2 style='letter-spacing:.2em'>連絡先一覧</h2>"+
+    "<p>発行日："+fmtDateY(todayStr())+"　※営業時間・休みは変わることがあります。行く前に電話で確認してください。</p>";
+  CONTACT_CATS.forEach(function(cat){
+    var list=state.contacts.filter(function(c){return c.cat===cat});
+    if(!list.length)return;
+    html+="<h3 style='margin:18px 0 4px'>"+esc(cat)+"</h3><table><tr><th>名前</th><th>何の時に</th><th>電話</th><th>営業時間・定休日・年末年始</th></tr>"+
+      list.map(function(c){
+        return "<tr><td><b>"+esc(c.name)+"</b>"+(c.addr?"<br>"+esc(c.addr):"")+"</td><td>"+esc(c.when)+
+          "</td><td style='font-size:18px;font-weight:900;white-space:nowrap'>"+esc(c.tel||"要確認")+"</td><td>"+
+          esc(c.hours||"要確認")+"<br>定休："+esc(c.holiday||"要確認")+"<br>年末年始："+esc(c.newYear||"要確認")+"</td></tr>";
+      }).join("")+"</table>";
+  });
+  $("printPaper").innerHTML=html;
+  $("printOverlay").classList.add("on");
+}
+</script>
+<script>
+/* ================= 売上 ================= */
+function renderSales(){
+  var t=todayStr(), ym=t.slice(0,7);
+  function paidOn(j){return j.paid?(j.paidDate||j.date):""}
+  var todaySum=state.jobs.filter(function(j){return paidOn(j)===t})
+    .reduce(function(a,j){return a+jobTotals(j).total},0);
+  var monthJobs=state.jobs.filter(function(j){return paidOn(j).slice(0,7)===ym});
+  var monthSum=monthJobs.reduce(function(a,j){return a+jobTotals(j).total},0);
+  var unpaid=state.jobs.filter(isUnpaid);
+  var unpaidSum=unpaid.reduce(function(a,j){return a+jobTotals(j).total},0);
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var d=addDays(t,-i);
+    days.push({date:d,sum:state.jobs.filter(function(j){return paidOn(j)===d})
+      .reduce(function(a,j){return a+jobTotals(j).total},0)});
+  }
+  var maxDay=Math.max.apply(null,days.map(function(d){return d.sum}).concat([1]));
+  var menuAgg={};
+  state.jobs.filter(function(j){return j.paid}).forEach(function(j){
+    var menus=j.menus&&j.menus.length?j.menus:["その他"];
+    var share=jobTotals(j).total/menus.length;
+    menus.forEach(function(m){
+      if(!menuAgg[m])menuAgg[m]={count:0,sum:0};
+      menuAgg[m].count++; menuAgg[m].sum+=share;
+    });
+  });
+  var menuList=Object.keys(menuAgg).map(function(k){return {name:k,count:menuAgg[k].count,sum:menuAgg[k].sum}})
+    .sort(function(a,b){return b.sum-a.sum});
+  var months={};
+  state.jobs.filter(function(j){return j.paid}).forEach(function(j){
+    var k=paidOn(j).slice(0,7);
+    if(!months[k])months[k]={count:0,sum:0};
+    months[k].count++; months[k].sum+=jobTotals(j).total;
+  });
+  var monthList=Object.keys(months).sort().reverse().slice(0,12);
+  var topMenu=menuList[0];
+  var comment=monthSum===0?"今月はまだ入金がありません。終わった車のお会計から進めましょう。"
+    :topMenu?"今月はここまで "+yen(monthSum)+"。一番の稼ぎ頭は「"+topMenu.name+"」です。この調子！"
+    :"今月はここまで "+yen(monthSum)+" です。";
+  $("view-sales").innerHTML=
+  "<h1>💰 売上メモ</h1>"+
+  '<p class="lead">「入金済み」にした伝票だけを数えます。ツケや未請求は下に別で出ます。</p>'+
+  '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
+  '<div class="grid g4">'+
+    '<div class="stat"><div class="n" style="font-size:32px;padding-top:6px">'+yen(todaySum)+'</div><div class="l">今日の入金</div></div>'+
+    '<div class="stat"><div class="n" style="font-size:32px;padding-top:6px">'+yen(monthSum)+'</div><div class="l">今月の入金（'+monthJobs.length+'件）</div></div>'+
+    '<div class="stat"><div class="n" style="font-size:32px;padding-top:6px">'+yen(monthJobs.length?monthSum/monthJobs.length:0)+'</div><div class="l">1件あたりの平均</div></div>'+
+    '<div class="stat'+(unpaid.length?" bad":"")+'"><div class="n" style="font-size:32px;padding-top:6px">'+yen(unpaidSum)+'</div><div class="l">未請求（'+unpaid.length+'件）</div></div>'+
+  "</div>"+
+  '<div class="card" style="margin-top:14px"><h3 style="margin-top:0">📊 この1週間の入金</h3><div class="bars">'+
+    days.map(function(d){
+      var dt=new Date(d.date+"T00:00:00");
+      return '<div class="bar-col"><div class="bar-v">'+(d.sum?yen(d.sum):"")+'</div>'+
+        '<div class="bar'+(d.date===t?" today":"")+'" style="height:'+Math.max(5,Math.round(d.sum/maxDay*120))+'px"></div>'+
+        '<div class="bar-l">'+(dt.getMonth()+1)+"/"+dt.getDate()+"（"+YOUBI[dt.getDay()]+"）</div></div>";
+    }).join("")+"</div></div>"+
+  '<div class="grid g2" style="margin-top:14px">'+
+    '<div class="card"><h3 style="margin-top:0">🔧 作業の種類ごと（入金済み・目安）</h3>'+
+      (menuList.length?menuList.map(function(m){
+        var f=MENUS.filter(function(x){return x.name===m.name})[0];
+        return '<div class="row between" style="border-top:1px solid var(--line);padding:9px 0"><span style="font-weight:900">'+
+          (f?f.icon+" ":"")+esc(m.name)+' <span class="muted">'+m.count+'件</span></span><span class="money">'+yen(m.sum)+"</span></div>";
+      }).join(""):'<p class="muted" style="font-weight:800">まだ入金済みの伝票がありません。</p>')+"</div>"+
+    '<div class="card"><h3 style="margin-top:0">🗓 月ごとの入金</h3>'+
+      (monthList.length?monthList.map(function(k){
+        var p=k.split("-");
+        return '<div class="row between" style="border-top:1px solid var(--line);padding:9px 0"><span style="font-weight:900">'+
+          p[0]+"年"+parseInt(p[1],10)+'月 <span class="muted">'+months[k].count+'件</span></span><span class="money">'+yen(months[k].sum)+"</span></div>";
+      }).join(""):'<p class="muted" style="font-weight:800">まだ入金済みの伝票がありません。</p>')+
+      (unpaid.length?'<h3>⚠️ 未請求の一覧</h3><div class="mini-list">'+unpaid.map(miniJob).join("")+"</div>":"")+
+    "</div></div>";
+}
+
+/* ================= 困ったとき・使い方・バックアップ ================= */
+var troubleSearch="";
+function renderHelp(){
+  var s=state.settings;
+  $("view-help").innerHTML=
+  "<h1>❓ 困ったとき・使い方</h1>"+
+  '<p class="lead">困りごとのボタンを押すか、名前・ナンバーの一部を入れて探してください。</p>'+
+  '<div class="grid g2">'+
+    '<button class="qbtn" onclick="troubleGo(\'jobs\')">🚙 あの車どうなった？<br><span class="muted small">伝票で今の状態を見る</span></button>'+
+    '<button class="qbtn" onclick="troubleGo(\'customers\')">🔁 前回何やった？<br><span class="muted small">お客さんの履歴を見る</span></button>'+
+    '<button class="qbtn" onclick="troubleGo(\'billing\')">🧾 いくら請求した？<br><span class="muted small">未請求の一覧を見る</span></button>'+
+    '<button class="qbtn" onclick="troubleGo(\'inspection\')">📅 車検いつ？<br><span class="muted small">近い順の一覧を見る</span></button>'+
+  "</div>"+
+  '<label class="f" style="font-size:20px">🔍 まとめて探す（名前・ナンバー・電話の一部）</label>'+
+  '<input type="search" placeholder="例：山田／12-34／090" value="'+esc(troubleSearch)+
+  '" oninput="troubleSearch=this.value;renderTrouble()" style="font-size:22px">'+
+  '<div id="troubleResult" style="margin-top:12px"></div>'+
+  "<h2>📖 使い方（この順番だけ覚えればOK）</h2>"+
+  '<div class="grid g2">'+
+    [["1","車が来たら「🚙 車が来た（受付）」","3つの質問（誰の車？どの車？何をする？）に答えるだけ。前に来た人は名前を押すだけです。"],
+     ["2","作業を始めたら「作業中」を押す","伝票の下のボタン1回で状態が変わります。部品待ち・完了も同じです。"],
+     ["3","終わったら「🧾 お会計」","部品代と工賃を入れると税込み合計が自動計算。請求書・領収書も印刷できます。"],
+     ["4","お金をもらったら「入金済み」","売上に自動で入ります。もらっていない分は「未請求」として残るので忘れません。"],
+     ["5","車検が近い人へ電話","「車検・定期」に近い順で並びます。電話したら「📞 電話した」を押してください。"],
+     ["6","間違えたら「↩ ひとつ戻す」","画面の右上にあります。消してしまっても、直前の操作は戻せます。"]]
+    .map(function(x){
+      return '<div class="card"><div class="row"><span class="guide-num">'+x[0]+'</span><span class="big">'+x[1]+"</span></div>"+
+        '<p style="margin:8px 0 0;font-weight:700">'+x[2]+"</p></div>";
+    }).join("")+"</div>"+
+  "<h2>💡 よくある質問</h2>"+
+  [["入力したものはどこに保存されますか？","このパソコンのブラウザの中に自動で保存されます。保存ボタンはありません。画面右上に「✓ 保存済み」と出ていれば大丈夫です。ただしパソコンが壊れると消えるので、下の「書き出す」を週に1回やって、USBメモリなどに取っておいてください。"],
+   ["見本のデータを消したい","画面の上に出ている紫の帯のボタンで全部消えます。自分で入れたものは残ります。"],
+   ["金額を間違えた","「🧾 お会計」で単価や数量の欄を書き直せば、合計は自動で直ります。"],
+   ["印刷がうまくいかない","印刷したい紙を表示して、キーボードの Ctrl + P（Macは ⌘ + P）を押してください。A4の紙に収まるようになっています。"],
+   ["連絡先の営業時間が古いかもしれない","連絡先は編集できます。行く前に電話で確認して、違っていたら「✏️ 直す」で直してください。"]]
+  .map(function(x){return "<details><summary>"+x[0]+"</summary><p style='font-weight:700'>"+x[1]+"</p></details>"}).join("")+
+  '<h2 id="backup">💾 バックアップ・工場の名前</h2>'+
+  '<div class="card"><h3 style="margin-top:0">工場の名前（請求書・領収書に出ます）</h3><div class="grid g3">'+
+    '<div><label class="f">工場の名前</label><input type="text" id="setShop" value="'+esc(s.shop)+'"></div>'+
+    '<div><label class="f">電話番号</label><input type="tel" id="setShopTel" value="'+esc(s.shopTel)+'" placeholder="099-…"></div>'+
+    '<div><label class="f">住所</label><input type="text" id="setShopAddr" value="'+esc(s.shopAddr)+'" placeholder="鹿児島市…"></div>'+
+  '</div><div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveSettings()">工場の名前を保存</button>'+
+  '<span style="font-weight:800">消費税：</span><div class="chips" style="margin:0">'+
+    [10,8].map(function(r){return '<button class="chip'+(s.taxRate===r?" on":"")+'" onclick="setTaxRate('+r+')">'+r+"％</button>"}).join("")+
+  "</div></div></div>"+
+  '<div class="card" style="margin-top:14px"><h3 style="margin-top:0">データの書き出し・読み込み</h3>'+
+  '<p style="font-weight:700">「書き出す」でファイルがダウンロードされます。USBメモリや別の場所に取っておいてください。パソコンを替えたときは「読み込む」で戻せます。</p>'+
+  '<div class="row"><button class="btn primary" onclick="exportJSON()">💾 全部書き出す（バックアップ）</button>'+
+  '<button class="btn" onclick="document.getElementById(\'importFile\').click()">📂 バックアップを読み込む</button>'+
+  '<button class="btn" onclick="exportCSV()">📊 伝票を表（CSV）で書き出す</button>'+
+  '<button class="btn" onclick="printToday()">🖨 今日の仕事を印刷</button></div>'+
+  '<div class="row" style="margin-top:16px">'+
+  (hasSample()?'<button class="btn" onclick="clearSample()">見本データを消す</button>'
+    :'<button class="btn" onclick="restoreSample()">見本データをもう一度入れる</button>')+
+  '<button class="btn danger" onclick="resetAll()">全部消して最初から</button></div>'+
+  '<p class="muted small" style="font-weight:700">「全部消して最初から」は、伝票・台帳・在庫などを消します（連絡先は残ります）。やる前に必ず書き出してください。</p></div>';
+  renderTrouble();
+}
+function troubleGo(view){ go(view); }
+function renderTrouble(){
+  var el=$("troubleResult"); if(!el)return;
+  var q=troubleSearch.trim().toLowerCase();
+  if(!q){ el.innerHTML='<p class="muted" style="font-weight:800">上の欄に入れると、伝票・車検・未請求をまとめて探します。</p>'; return; }
+  var jobs=state.jobs.filter(function(j){
+    return (j.customer+" "+j.phone+" "+j.car+" "+j.plate).toLowerCase().indexOf(q)>=0;
+  });
+  var vehicles=state.vehicles.filter(function(v){
+    return (v.customer+" "+v.phone+" "+v.car+" "+v.plate).toLowerCase().indexOf(q)>=0;
+  });
+  if(!jobs.length&&!vehicles.length){
+    el.innerHTML='<div class="empty">見つかりませんでした。名前の一部だけでも探せます。</div>'; return;
+  }
+  el.innerHTML=
+    (jobs.length?'<h3>📋 伝票（'+jobs.length+'件）</h3><div class="grid g2">'+jobs.slice(0,8).map(miniJob).join("")+"</div>":"")+
+    (vehicles.length?'<h3>🚗 車検・台帳</h3><div class="grid g2">'+vehicles.map(function(v){
+      var d=daysUntil(v.inspection);
+      return '<div class="card"><span class="big">'+esc(v.customer)+"</span><br>"+esc(v.car||"")+" "+esc(v.plate||"")+
+        "<br>車検："+(v.inspection?fmtDateY(v.inspection)+(d<0?' <span class="pill red">期限切れ</span>':' <span class="pill '+(d<=30?"orange":"green")+'">あと'+d+"日</span>"):"未登録")+
+        (v.phone?"<br>☎ "+esc(v.phone):"")+"</div>";
+    }).join("")+"</div>":"");
+}
+function saveSettings(){
+  snapshot();
+  state.settings.shop=$("setShop").value.trim()||state.settings.shop;
+  state.settings.shopTel=$("setShopTel").value.trim();
+  state.settings.shopAddr=$("setShopAddr").value.trim();
+  save(); renderAll(); toast("工場の名前を保存しました",true);
+}
+function setTaxRate(r){ snapshot(); state.settings.taxRate=r; save(); renderAll(); toast("消費税を "+r+"％ にしました",true); }
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function exportJSON(){
+  download("整備工場ノート-バックアップ-"+todayStr()+".json",JSON.stringify(state,null,2),"application/json");
+  toast("バックアップを書き出しました。USBなどに取っておいてください",false);
+}
+function exportCSV(){
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var lines=[["受付日","お客さん","電話","車","ナンバー","走行距離","作業","症状","状態","約束の日","合計（税込み）","入金","入金日","もらい方"].join(",")];
+  state.jobs.forEach(function(j){
+    lines.push([j.date,j.customer,j.phone,j.car,j.plate,j.mileage,(j.menus||[]).join("・"),j.symptom,
+      j.status,j.dueDate,jobTotals(j).total,j.paid?"入金済み":"未入金",j.paidDate,j.payMethod].map(cell).join(","));
+  });
+  download("伝票一覧-"+todayStr()+".csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  toast("伝票の表（CSV）を書き出しました",false);
+}
+$("importFile").addEventListener("change",function(e){
+  var file=e.target.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!data||!Array.isArray(data.jobs))throw new Error("bad");
+      askConfirm("読み込みますか？","いまのデータを、ファイルの中身に置き換えます。心配なときは先に「全部書き出す」をしてください。",function(){
+        snapshot(); state=data;
+        if(!state.contacts)state.contacts=seedContacts();
+        if(!state.settings)state.settings=emptyState().settings;
+        save(); applyTheme(); renderAll(); toast("バックアップを読み込みました",true);
+      });
+    }catch(err){ toast("このファイルは読み込めませんでした。書き出したファイルを選んでください",false); }
+    e.target.value="";
+  };
+  reader.readAsText(file);
+});
+function printToday(){
+  var t=todayStr();
+  var active=state.jobs.filter(function(j){return j.status!=="納車済み"});
+  var insp=state.vehicles.filter(function(v){var d=daysUntil(v.inspection);return d!==null&&d<=30})
+    .sort(function(a,b){return daysUntil(a.inspection)-daysUntil(b.inspection)});
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.2em'>今日の仕事</h2>"+
+    "<p>"+fmtDateY(t)+"　"+esc(state.settings.shop)+"</p>"+
+    "<h3>預かっている車（"+active.length+"台）</h3>"+
+    (active.length?"<table><tr><th>お客さん</th><th>車・ナンバー</th><th>作業</th><th>状態</th><th>約束</th></tr>"+
+      active.map(function(j){return "<tr><td>"+esc(j.customer)+"</td><td>"+esc(j.car||"")+" "+esc(j.plate||"")+
+        "</td><td>"+esc((j.menus||[]).join("・"))+"</td><td>"+esc(j.status)+"</td><td>"+fmtDate(j.dueDate)+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>")+
+    "<h3>車検が近い人（30日以内）</h3>"+
+    (insp.length?"<table><tr><th>お客さん</th><th>車</th><th>車検満了日</th><th>電話</th></tr>"+
+      insp.map(function(v){return "<tr><td>"+esc(v.customer)+"</td><td>"+esc(v.car||"")+"</td><td>"+
+        fmtDateY(v.inspection)+"</td><td>"+esc(v.phone||"")+"</td></tr>"}).join("")+"</table>":"<p>なし</p>");
+  $("printOverlay").classList.add("on");
+}
+function restoreSample(){
+  askConfirm("見本を入れますか？","見本のお客さんや伝票を足します。いまのデータは消えません。",function(){
+    snapshot();
+    var s=seedSample();
+    ["jobs","vehicles","parts","orders","loaners"].forEach(function(k){
+      state[k]=s[k].concat(state[k]);
+    });
+    save(); renderAll(); toast("見本データを入れました",true);
+  });
+}
+function resetAll(){
+  askConfirm("本当に全部消しますか？","伝票・台帳・在庫・代車を全部消します（連絡先と工場の名前は残ります）。先に「全部書き出す」をおすすめします。",function(){
+    snapshot();
+    var keepContacts=state.contacts, keepSettings=state.settings;
+    state=emptyState(); state.contacts=keepContacts; state.settings=keepSettings;
+    billingJobId=null;
+    save(); renderAll(); toast("全部消しました。ここから新しく始められます",true);
+  });
+}
+
+/* ================= 全体描画・起動 ================= */
+function renderAll(){
+  if(!state.contacts)state.contacts=seedContacts();
+  var d=new Date();
+  $("todayLabel").textContent=fmtDateY(todayStr());
+  renderSampleBanner();
+  renderHome(); renderJobs(); renderBilling(); renderCustomers();
+  renderInspection(); renderParts(); renderLoaner(); renderSales();
+  renderContacts(); renderHelp();
+  renderNav();
+  VIEWS.forEach(function(v){ $("view-"+v[0]).classList.toggle("on",v[0]===currentView); });
+}
+applyTheme();
+save(false);
+$("savedLabel").textContent="✓ 保存済み";
+renderAll();
+go("home");
+</script>
+</body>
+</html>
