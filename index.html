@@ -202,6 +202,12 @@ summary{font-weight:900;font-size:19px;cursor:pointer;padding:8px 0;min-height:4
   .sheet{padding:16px}
 }
 
+.recall-warn{background:var(--red-bg);border:2px solid var(--red);color:var(--red);border-radius:12px;padding:10px 12px;font-weight:900;margin:8px 0;word-break:break-word}
+.vin{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.maker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px}
+.maker-link{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px;font-weight:900;box-shadow:0 1px 6px rgba(20,80,140,.08)}
+.maker-link:hover{border-color:var(--blue)}
+.maker-link .sub{display:block;color:var(--sub);font-size:12.5px;font-weight:700;margin-top:3px}
 /* ===== v2 洗練UI ===== */
 body{font-size:15.5px;line-height:1.5;background:linear-gradient(180deg,var(--bg),var(--bg2) 720px,var(--bg) 1400px)}
 .wrap{max-width:1440px;padding:16px 20px 56px}
@@ -299,6 +305,39 @@ nav button .badge{font-size:11.5px;min-width:20px}
   .item-row{grid-template-columns:1fr 1fr;grid-template-areas:"kind kind" "name name" "qty price" "cost amt" "del del"}
   .item-row .co{grid-area:cost}
 }
+
+/* ===== v3 もりもり ===== */
+.progress{height:22px;background:var(--card2);border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.progress>div{height:100%;background:linear-gradient(90deg,#35a2f5,var(--green));border-radius:999px;transition:width .4s}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.kanban-col{background:var(--card2);border:1.5px dashed var(--line);border-radius:14px;padding:12px;min-height:180px;min-width:0}
+.kanban-col.over{border-color:var(--orange);background:var(--orange-bg)}
+.kanban-card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px;box-shadow:0 1px 5px rgba(20,80,140,.08);word-break:break-word}
+.check-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mark-btn{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card2);font-size:24px;font-weight:900}
+.mark-btn.on.mark-ok{background:var(--green);border-color:var(--green);color:#fff}
+.mark-btn.on.mark-warn{background:var(--orange);border-color:var(--orange);color:#fff}
+.mark-btn.on.mark-bad{background:var(--red);border-color:var(--red);color:#fff}
+.clock-weather{margin:12px 0;background:linear-gradient(135deg,var(--sky),var(--card))}
+.clock-date{font-weight:900;color:var(--sub);font-size:15px}
+.clock-time{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.weather-place{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:11px;min-width:0}
+.weather-now{font-size:30px;font-weight:900;line-height:1.2}
+.weather-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:9px;border-top:1px dashed var(--line);padding-top:7px;text-align:center;font-size:11px;font-weight:800;color:var(--sub)}
+kbd{background:var(--card2);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:900}
+#navToggle{display:none}
+.page-break{break-before:page}
+@media(max-width:1023px){
+  #navToggle{display:inline-block}
+  nav{display:none}
+  nav.open{display:grid}
+  .kanban{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .kanban{grid-template-columns:minmax(0,1fr)}
+  .clock-time{font-size:36px}
+  .weather-week{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -307,6 +346,8 @@ nav button .badge{font-size:11.5px;min-width:20px}
     <div class="brand"><span class="wrench">🔧</span> 整備工場ノート<small id="todayLabel"></small></div>
     <div class="top-actions">
       <span class="saved" id="savedLabel"></span>
+      <button class="btn small" id="navToggle" onclick="toggleNav()">☰ メニュー</button>
+      <button class="btn small" onclick="openGlobalSearch()">🔍 全体検索</button>
       <button class="btn small" id="undoBtn" onclick="undoLast()">↩ ひとつ戻す</button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">🌙 暗くする</button>
     </div>
@@ -327,6 +368,8 @@ nav button .badge{font-size:11.5px;min-width:20px}
   <section class="view" id="view-customers"></section>
   <!-- 車検・定期 -->
   <section class="view" id="view-inspection"></section>
+  <!-- リコール -->
+  <section class="view" id="view-recall"></section>
   <!-- 部品・在庫 -->
   <section class="view" id="view-parts"></section>
   <!-- 代車・預かり -->
@@ -341,6 +384,22 @@ nav button .badge{font-size:11.5px;min-width:20px}
   <section class="view" id="view-estimate"></section>
   <!-- ナレッジ -->
   <section class="view" id="view-knowledge"></section>
+  <!-- 作業ボード -->
+  <section class="view" id="view-board"></section>
+  <!-- 点検シート -->
+  <section class="view" id="view-check"></section>
+  <!-- タイヤ・寿命 -->
+  <section class="view" id="view-care"></section>
+  <!-- 故障診断・適合 -->
+  <section class="view" id="view-diag"></section>
+  <!-- 経営メモ -->
+  <section class="view" id="view-biz"></section>
+  <!-- 保険・中古車 -->
+  <section class="view" id="view-insurance"></section>
+  <!-- 工場管理 -->
+  <section class="view" id="view-shop"></section>
+  <!-- 地域イベント -->
+  <section class="view" id="view-events"></section>
   <!-- 困ったとき・使い方・バックアップ -->
   <section class="view" id="view-help"></section>
 </main>
@@ -443,11 +502,11 @@ function seedSample(){
     mkJob({sample:true,date:addDays(t,-9),customer:"中村さん（見本）",phone:"090-0000-8888",car:"ジムニー",plate:"〇〇 580 く 55-66",mileage:"98,700",menus:["エアコン"],symptom:"エアコンが冷えない",status:"納車済み",paid:true,paidDate:addDays(t,-8),payMethod:"振込"})
   ];
   s.vehicles=[
-    {id:uid(),sample:true,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",inspection:addDays(t,9),oilDue:addDays(t,150),tireDue:"",contactMemo:"",contacted:""},
-    {id:uid(),sample:true,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",inspection:addDays(t,24),oilDue:addDays(t,12),tireDue:"",contactMemo:"車検の予約済み",contacted:addDays(t,-2)},
-    {id:uid(),sample:true,customer:"小林さん（見本）",phone:"090-0000-9999",car:"ムーヴ",plate:"〇〇 580 け 77-88",mileage:"110,240",inspection:addDays(t,47),oilDue:addDays(t,-5),tireDue:addDays(t,20),contactMemo:"",contacted:""},
-    {id:uid(),sample:true,customer:"加藤さん（見本）",phone:"090-0000-1010",car:"セレナ",plate:"〇〇 300 こ 99-00",mileage:"88,600",inspection:addDays(t,-4),oilDue:addDays(t,80),tireDue:"",contactMemo:"留守電に伝言済み",contacted:addDays(t,-1)},
-    {id:uid(),sample:true,customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",inspection:addDays(t,210),oilDue:addDays(t,100),tireDue:"",contactMemo:"",contacted:""}
+    {id:uid(),sample:true,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",inspection:addDays(t,9),oilDue:addDays(t,150),tireDue:"",contactMemo:"",contacted:"",maker:"スズキ",modelType:"EBD-DA16T",vin:"DA16T-000000",recallStatus:"対象あり未改修",recallCheckedAt:addDays(t,-3),recallNote:"（見本）対象リコールあり。販売店で改修の予約が必要"},
+    {id:uid(),sample:true,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",inspection:addDays(t,24),oilDue:addDays(t,12),tireDue:"",contactMemo:"車検の予約済み",contacted:addDays(t,-2),maker:"スズキ",modelType:"DBA-MH34S",vin:"MH34S-000000",recallStatus:"対象なし",recallCheckedAt:addDays(t,-200),recallNote:""},
+    {id:uid(),sample:true,customer:"小林さん（見本）",phone:"090-0000-9999",car:"ムーヴ",plate:"〇〇 580 け 77-88",mileage:"110,240",inspection:addDays(t,47),oilDue:addDays(t,-5),tireDue:addDays(t,20),contactMemo:"",contacted:"",maker:"ダイハツ",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""},
+    {id:uid(),sample:true,customer:"加藤さん（見本）",phone:"090-0000-1010",car:"セレナ",plate:"〇〇 300 こ 99-00",mileage:"88,600",inspection:addDays(t,-4),oilDue:addDays(t,80),tireDue:"",contactMemo:"留守電に伝言済み",contacted:addDays(t,-1),maker:"日産",modelType:"",vin:"",recallStatus:"改修済み",recallCheckedAt:addDays(t,-30),recallNote:"（見本）改修済みを確認"},
+    {id:uid(),sample:true,customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",inspection:addDays(t,210),oilDue:addDays(t,100),tireDue:"",contactMemo:"",contacted:"",maker:"ホンダ",modelType:"",vin:"",recallStatus:"対象なし",recallCheckedAt:addDays(t,-10),recallNote:""}
   ];
   s.parts=[
     {id:uid(),sample:true,name:"エンジンオイル 5W-30（缶）",stock:6,unit:"缶",supplier:"〇〇部品商会",minStock:2},
@@ -535,7 +594,7 @@ function upsertVehicle(customer,phone,car,plate,mileage){
         state.vehicles.filter(function(x){return x.customer===customer&&x.car===car})[0];
   if(v){ if(phone)v.phone=phone; if(car)v.car=car; if(plate)v.plate=plate; if(mileage)v.mileage=mileage; }
   else state.vehicles.push({id:uid(),customer:customer,phone:phone||"",car:car||"",plate:plate||"",
-    mileage:mileage||"",inspection:"",oilDue:"",tireDue:"",contactMemo:"",contacted:""});
+    mileage:mileage||"",inspection:"",oilDue:"",tireDue:"",contactMemo:"",contacted:"",maker:"",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""});
 }
 function knownCustomers(){
   var map={};
@@ -554,10 +613,13 @@ function jobTitle(j){
 <script>
 /* ================= 画面切り替え ================= */
 var VIEWS=[
-  ["home","🏠 今日の仕事"],["jobs","📋 伝票"],["billing","🧾 お会計"],
-  ["customers","👥 顧客・車"],["inspection","🚗 車検・定期"],["parts","📦 部品・在庫"],
+  ["home","🏠 今日の仕事"],["board","📌 作業ボード"],["jobs","📋 伝票"],["billing","🧾 お会計"],
+  ["customers","👥 顧客・車"],["inspection","🚗 車検・定期"],["check","✅ 点検シート"],
+  ["recall","⚠️ リコール"],["care","🛞 タイヤ・寿命"],["parts","📦 部品・在庫"],
   ["calendar","📅 予約"],["loaner","🔑 代車"],["estimate","🧾 見積・連絡"],
-  ["sales","💰 売上"],["knowledge","🧠 ナレッジ"],["contacts","☎️ 連絡先"],["help","❓ 使い方"]
+  ["diag","🩺 診断・適合"],["knowledge","🧠 ナレッジ"],["sales","💰 売上"],
+  ["biz","📒 経営メモ"],["insurance","🛡 保険・中古車"],["shop","🏭 工場管理"],
+  ["events","🎪 地域イベント"],["contacts","☎️ 連絡先"],["help","❓ 使い方"]
 ];
 var currentView="home";
 function badges(){
@@ -566,7 +628,11 @@ function badges(){
   var unpaid=state.jobs.filter(isUnpaid).length;
   var low=state.parts.filter(function(p){return num(p.stock)<=num(p.minStock)}).length;
   var waiting=state.orders.filter(function(o){return o.status==="注文済み"}).length;
-  return {inspection:insp,billing:unpaid,parts:low+waiting,
+  var careWarn=state.vehicles.filter(function(v){return typeof tireWarnings==="function"&&tireWarnings(v).length}).length+
+    (state.consumables||[]).filter(function(c){var d=daysUntil(addMonths(c.date,num(c.interval)||12));return d!==null&&d<=30}).length;
+  var shopWarn=(state.equipment||[]).filter(function(e){var d=daysUntil(e.next);return d!==null&&d<=30}).length+
+    (state.qualifications||[]).filter(function(q){var d=daysUntil(q.expiry);return d!==null&&d<=60}).length;
+  return {inspection:insp,recall:state.vehicles.filter(function(v){return v.recallStatus==="対象あり未改修"}).length,billing:unpaid,parts:low+waiting,care:careWarn,shop:shopWarn,
     calendar:state.reservations?state.reservations.filter(function(r){return r.date===t}).length:0,
     jobs:state.jobs.filter(function(j){return j.status!=="納車済み"}).length};
 }
@@ -591,7 +657,7 @@ function renderSampleBanner(){
 function clearSample(){
   askConfirm("見本を消しますか？","「見本」と付いたお客さん・伝票・部品などを全部消します。自分で入れたものは残ります。",function(){
     snapshot();
-    ["jobs","vehicles","parts","orders","loaners","reservations","knowledge"].forEach(function(k){
+    ["jobs","vehicles","parts","orders","loaners","reservations","knowledge","checkSheets","consumables","fuelLogs","fitments","expenses","reviews","equipment","qualifications","wasteLogs","diary","insurers","accidents","appraisals","localEvents"].forEach(function(k){
       if(state[k])state[k]=state[k].filter(function(x){return !x.sample});
     });
     save(); renderAll(); toast("見本を消しました。ここから本番です！",true);
@@ -627,7 +693,7 @@ function renderHome(){
     return jobs.length?'<div class="mini-list">'+jobs.slice(0,6).map(miniJob).join("")+"</div>"
       :'<p class="muted" style="font-weight:800;margin:6px 0">'+emptyText+"</p>";
   }
-  $("view-home").innerHTML=
+  $("view-home").innerHTML=clockWeatherHtml()+
   "<h1>🏠 今日の仕事 <span class='muted' style='font-size:20px'>"+fmtDateY(t)+"</span></h1>"+
   '<p class="lead">車が来たら青いボタン。あとは画面の言うとおりに押していくだけです。</p>'+
   '<div class="big-actions">'+
@@ -637,7 +703,7 @@ function renderHome(){
     '<button class="big-action ba-purple" onclick="go(\'inspection\')"><span class="icon">📞</span><span class="t">車検が近い人</span><span class="s">電話する人の一覧</span></button>'+
   "</div>"+
   '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
-  newYearBanner()+homeExtra()+
+  dashboardExtra()+seasonalCard()+eventsTeaserHtml()+newYearBanner()+recallHomeBanner()+homeExtra()+
   '<div class="grid g5">'+
     '<div class="stat"><div class="n">'+todayJobs.length+'</div><div class="l">今日の入庫</div></div>'+
     '<div class="stat'+(working.length?" warn":"")+'"><div class="n">'+working.length+'</div><div class="l">作業中・部品待ち</div></div>'+
@@ -663,6 +729,12 @@ function renderHome(){
     '<button class="qbtn" onclick="go(\'loaner\')">🔑 代車はどこ？</button>'+
     '<button class="qbtn" onclick="go(\'sales\')">💰 今月の売上 '+yen(monthPaid)+"</button>"+
     '<button class="qbtn" onclick="go(\'help\')">❓ あの車どうなった？</button>'+
+  "</div>"+
+  '<div class="grid g4" style="margin-top:14px">'+
+    '<button class="qbtn" onclick="go(\'board\')">📌 作業ボード</button>'+
+    '<button class="qbtn" onclick="go(\'check\')">✅ 点検シート</button>'+
+    '<button class="qbtn" onclick="go(\'care\')">🛞 タイヤ・寿命</button>'+
+    '<button class="qbtn" onclick="go(\'events\')">🎪 地域イベント</button>'+
   "</div>"+
   '<p class="muted small" style="margin-top:16px">入力したものは、このパソコンのブラウザの中に自動で保存されます。週に1回、「困ったとき・使い方」の一番下から書き出してUSBなどに取っておくと安心です。</p>';
 }
@@ -809,6 +881,7 @@ function jobCard(j){
         return '<span class="pill blue" style="margin:2px 3px 2px 0">'+(f?f.icon+" ":"")+esc(m)+"</span>";
       }).join("")+"</div>"+
     '<div style="margin:5px 0">'+barcodeHtml(j.no)+"</div>"+
+    recallJobWarning(j)+
     (j.symptom?'<div>🗣 '+esc(j.symptom)+"</div>":"")+
     (j.note?'<div class="muted">📝 '+esc(j.note)+"</div>":"")+
     '<div class="status-row">'+STATUSES.map(function(st){
@@ -1097,7 +1170,8 @@ function renderCustomerList(){
     var last=c.jobs.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
     return '<div class="card"><div class="job-head"><span class="who" style="font-size:25px;font-weight:900">'+
       esc(c.name)+(c.name.indexOf("見本")>=0?' <span class="sample-tag">見本</span>':"")+"</span>"+
-      (c.phone?'<span class="pill blue">☎ '+esc(c.phone)+"</span>":"")+"</div>"+
+      (c.phone?'<span class="pill blue">☎ '+esc(c.phone)+"</span>":"")+
+      ' <span class="pill orange">'+esc(customerRank(c.name).rank)+'</span> <span class="pill blue">'+esc(areaOfCustomer(c.name))+"</span></div>"+
       c.vehicles.map(function(v){
         var d=daysUntil(v.inspection);
         return '<div style="margin:5px 0">🚗 <b>'+esc(v.car||"車")+"</b> "+(v.plate?'<span class="plate">'+esc(v.plate)+"</span>":"")+
@@ -1105,7 +1179,12 @@ function renderCustomerList(){
           (v.inspection?'<br><span class="muted">車検 '+fmtDateY(v.inspection)+"</span> "+
             (d<0?'<span class="pill red">期限切れ</span>':d<=30?'<span class="pill orange">あと'+d+"日</span>":'<span class="pill green">あと'+d+"日</span>"):"")+
           (v.oilDue?'<br><span class="muted">次のオイル交換の目安 '+fmtDate(v.oilDue)+"</span>"+
-            (daysUntil(v.oilDue)<=14?' <span class="pill orange">そろそろ</span>':""):"")+"</div>";
+            (daysUntil(v.oilDue)<=14?' <span class="pill orange">そろそろ</span>':""):"")+
+          '<br>'+recallPill(v)+
+          (v.modelType?' <span class="muted">型式 '+esc(v.modelType)+"</span>":"")+
+          (v.vin?' <span class="muted">車台番号</span> <span class="vin">'+esc(v.vin)+'</span> <button class="btn small" onclick="copyVin(\''+v.id+'\')">📋 コピー</button>':"")+
+          (v.recallNote?'<br><span class="muted">リコールメモ：'+esc(v.recallNote)+"</span>":"")+
+          ((v.color||v.grade||v.keyMemo||v.etcMemo)?'<br><span class="muted">'+esc([v.color,v.grade,v.keyMemo,v.etcMemo].filter(Boolean).join(" ／ "))+"</span>":"")+"</div>";
       }).join("")+
       '<div class="muted" style="font-weight:700">来店 '+c.jobs.length+" 回 ／ お支払い済み合計 "+yen(spent)+
       (unpaid?' ／ <span style="color:var(--red)">未請求 '+yen(unpaid)+"</span>":"")+"</div>"+
@@ -1181,6 +1260,10 @@ function renderInspection(){
     '<div><label class="f">ナンバー</label><input type="text" id="nvPlate" placeholder="〇〇 580 あ 12-34"></div>'+
     '<div><label class="f">車検の満了日</label><input type="date" id="nvInspection"></div>'+
     '<div><label class="f">次のオイル交換の目安</label><input type="date" id="nvOil"></div>'+
+    '<div><label class="f">メーカー（リコール確認用）</label><select id="nvMaker"><option value="">未選択</option>'+
+      RECALL_MAKERS.map(function(m){return '<option>'+esc(m.name)+"</option>"}).join("")+'<option>その他</option></select></div>'+
+    '<div><label class="f">型式（車検証）</label><input type="text" id="nvModelType" placeholder="例：DBA-MH34S"></div>'+
+    '<div><label class="f">車台番号（車検証）</label><input type="text" id="nvVin" placeholder="例：MH34S-123456"></div>'+
   '</div><button class="btn primary" style="margin-top:14px;font-size:20px" onclick="addVehicle()">台帳に足す</button></div>';
 }
 function findVehicle(id){return state.vehicles.filter(function(v){return v.id===id})[0]}
@@ -1218,7 +1301,9 @@ function addVehicle(){
   snapshot();
   state.vehicles.push({id:uid(),customer:name,phone:$("nvPhone").value.trim(),car:$("nvCar").value.trim(),
     plate:$("nvPlate").value.trim(),mileage:"",inspection:$("nvInspection").value,
-    oilDue:$("nvOil").value,tireDue:"",contactMemo:"",contacted:""});
+    oilDue:$("nvOil").value,tireDue:"",contactMemo:"",contacted:"",
+    maker:$("nvMaker").value,modelType:$("nvModelType").value.trim(),vin:$("nvVin").value.trim(),
+    recallStatus:"未確認",recallCheckedAt:"",recallNote:""});
   save(); renderAll(); toast(name+" の車を台帳に足しました",true);
 }
 
@@ -1372,6 +1457,8 @@ function mkContact(o){
 }
 function seedContacts(){
   return [
+    mkContact({name:"自動車不具合情報ホットライン（国土交通省）",cat:"車検・登録",when:"リコール・不具合の相談",
+      tel:"0120-744-960",addr:"",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
     mkContact({name:"鹿児島運輸支局 谷山港庁舎",cat:"車検・登録",when:"普通車の車検・登録・名義変更",
       tel:"050-5540-2089",addr:"鹿児島市谷山港2-4-1",hours:"平日 8:45–11:45／13:00–16:00",
       holiday:"土日祝休み",newYear:"12/29–1/3 休み",closed:[0,6],nyStart:"12-29",nyEnd:"01-03",nyConfirmed:true}),
@@ -1821,9 +1908,18 @@ $("importFile").addEventListener("change",function(e){
       var data=JSON.parse(reader.result);
       if(!data||!Array.isArray(data.jobs))throw new Error("bad");
       askConfirm("読み込みますか？","いまのデータを、ファイルの中身に置き換えます。心配なときは先に「全部書き出す」をしてください。",function(){
-        snapshot(); state=data; ensureV2();
+        snapshot(); state=data; ensureV2(); ensureV3();
         if(!state.contacts)state.contacts=seedContacts();
         if(!state.settings)state.settings=emptyState().settings;
+  (state.vehicles||[]).forEach(function(v){
+    if(v.maker==null)v.maker=""; if(v.modelType==null)v.modelType=""; if(v.vin==null)v.vin="";
+    if(!v.recallStatus)v.recallStatus="未確認";
+    if(v.recallCheckedAt==null)v.recallCheckedAt=""; if(v.recallNote==null)v.recallNote="";
+  });
+  if(state.contacts&&!state.contacts.some(function(c){return c.tel==="0120-744-960"})){
+    state.contacts.unshift(mkContact({name:"自動車不具合情報ホットライン（国土交通省）",cat:"車検・登録",
+      when:"リコール・不具合の相談",tel:"0120-744-960",hours:"要確認",holiday:"要確認",newYear:"要確認"}));
+  }
         save(); applyTheme(); renderAll(); toast("バックアップを読み込みました",true);
       });
     }catch(err){ toast("このファイルは読み込めませんでした。書き出したファイルを選んでください",false); }
@@ -1853,9 +1949,11 @@ function restoreSample(){
   askConfirm("見本を入れますか？","見本のお客さんや伝票を足します。いまのデータは消えません。",function(){
     snapshot();
     var s=seedSample();
+    state.settings.v3seeded=false;
     ["jobs","vehicles","parts","orders","loaners"].forEach(function(k){
       state[k]=s[k].concat(state[k]);
     });
+    ensureV3();
     save(); renderAll(); toast("見本データを入れました",true);
   });
 }
@@ -2203,7 +2301,7 @@ function applyTemplate(i,mode){
   toast("テンプレート「"+TEMPLATES[i].name+"」を"+(mode==="replace"?"入れ替え":"追加")+"しました",true);
 }
 function renderEstimate(){
-  var tabs=[["template","🧩 見積テンプレート"],["sim","🚗 車検費用シミュレーター"],["msg","💬 連絡文テンプレート"],["price","🏷 部品価格表"]];
+  var tabs=[["template","🧩 見積テンプレート"],["sim","🚗 車検費用シミュレーター"],["msg","💬 連絡文テンプレート"],["price","🏷 部品価格表"],["discount","🏷 値引き・分割・カード"],["wash","✨ 洗車・コーティング"]];
   var body="";
   if(estTab==="template"){
     var j=billingJob();
@@ -2240,6 +2338,10 @@ function renderEstimate(){
           (mj.phone?'<a class="btn small" style="text-decoration:none;display:inline-flex;align-items:center" href="sms:'+esc(mj.phone.replace(/-/g,""))+'">💬 SMSを開く</a>':"")+
           "</div></div>";
       }).join("")+"</div>":'<div class="empty" style="margin-top:12px">伝票がありません。</div>');
+  }else if(estTab==="discount"){
+    body=discountHtml();
+  }else if(estTab==="wash"){
+    body=washHtml();
   }else{
     body='<p class="muted" style="font-weight:700">よく使う部品の売値・原価表。押すとお会計の伝票に足されます。金額は自由に直してください。</p>'+
     '<div class="grid g3">'+state.priceList.map(function(p,i){
@@ -2295,12 +2397,16 @@ function addSimToBilling(){
 function messageTemplates(j){
   var shop=state.settings.shop, tot=jobTotals(j);
   var name=j.customer.replace(/（見本）$/,"");
-  var v=state.vehicles.filter(function(x){return x.customer===j.customer})[0];
+  var v=state.vehicles.filter(function(x){return j.plate&&x.plate===j.plate})[0]||
+        state.vehicles.filter(function(x){return x.customer===j.customer})[0];
   var insp=v&&v.inspection?fmtDateY(v.inspection):"（満了日）";
   return [
    {title:"📞 車検のご案内",text:name+"、いつもありがとうございます。"+shop+"です。\n"+(j.car||"お車")+"の車検満了日は"+insp+"です。混み合う時期ですので、早めのご予約をおすすめします。代車もご用意できます。ご都合のよい日をお知らせください。"},
    {title:"✅ 作業完了のお知らせ",text:name+"、"+shop+"です。"+(j.car||"お車")+"の"+((j.menus||[]).join("・")||"作業")+"が終わりました。合計は"+yen(tot.total)+"（税込み）です。お引き取りのご都合をお知らせください。"},
    {title:"🧾 お見積もりの提示",text:name+"、"+shop+"です。"+(j.car||"お車")+"の"+((j.menus||[]).join("・")||"作業")+"のお見積もりは"+yen(tot.total)+"（税込み）です。内訳は見積書でお渡しします。ご不明点があればお気軽にどうぞ。"},
+   {title:"⚠️ リコールのご案内",text:name+"、いつもありがとうございます。"+shop+"です。"+(j.car||"お車")+"について、メーカーのリコール対象で、まだ改修がお済みでない可能性があることを確認しました。"+
+     (v&&v.recallNote?"\n内容："+v.recallNote.replace(/^（見本）/,""):"")+
+     "\nリコールの改修はメーカーの販売店で無料で受けられます。お手数ですが、販売店へのご予約をお願いいたします。予約の取り方でお困りの場合は、当店へお気軽にご相談ください。"},
    {title:"💴 お支払いのお願い",text:name+"、いつもありがとうございます。"+shop+"です。"+fmtDate(j.date)+"の"+((j.menus||[]).join("・")||"作業")+"分 "+yen(tot.total)+" のお支払いがまだのようでした。お手すきのときにご確認いただけますと助かります。行き違いでしたらご容赦ください。"}
   ];
 }
@@ -2557,17 +2663,1526 @@ function printJobSheet(id){
 ensureV2();
 </script>
 <script>
+/* ================= リコール ================= */
+var MLIT_RECALL_SEARCH="https://renrakuda.mlit.go.jp/renrakuda/recall-search.html";
+var MLIT_MAKER_LIST="https://renrakuda.mlit.go.jp/renrakuda/recallinfo-004.html";
+var RECALL_MAKERS=[
+  {name:"トヨタ／レクサス",url:"https://www.toyota.co.jp/recall-search/dc/search",note:"車台番号で対象・実施状況を検索"},
+  {name:"日産",url:"https://www.nissan.co.jp/RECALL/search.html",note:"車台番号で対象車両を検索"},
+  {name:"ホンダ",url:"http://recallsearch4.honda.co.jp/sqs/r001/R00101.do?fn=link.disp",note:"四輪の対象車両を車台番号で検索"},
+  {name:"スズキ",url:"https://www.suzuki.co.jp/recall/check/",note:"実施の有無の確認方法・検索入口"},
+  {name:"ダイハツ",url:"https://www.daihatsu.co.jp/info/recall/search/recall_search.php",note:"未修理のリコール等を車台番号で検索"},
+  {name:"マツダ",url:"https://www2.mazda.co.jp/service/recall/",note:"リコール等情報・情報検索"},
+  {name:"スバル",url:"https://recall.subaru.co.jp/lqsb/",note:"車台番号で対象車両を検索"},
+  {name:"三菱",url:"http://recall.mitsubishi-motors.co.jp/Recall/jspforward.do?page=/searchrecallstatus.jsp&prefix=",note:"車台番号で対象車両を検索（ハイフンは除いて入力）"},
+  {name:"いすゞ",url:"https://www.isuzu.co.jp/recall/",note:"車台番号（VIN）で対象車両を検索"},
+  {name:"日野",url:MLIT_MAKER_LIST,note:"国土交通省のメーカー検索一覧から開く"}
+];
+var RECALL_STATUSES=["未確認","対象なし","対象あり未改修","改修済み"];
+var recallSearch="";
+function makerUrl(name){
+  var m=RECALL_MAKERS.filter(function(x){return x.name===name})[0];
+  return m?m.url:MLIT_MAKER_LIST;
+}
+function recallPill(v){
+  var st=v.recallStatus||"未確認";
+  var cls={"未確認":"yellow","対象なし":"green","対象あり未改修":"red","改修済み":"blue"}[st]||"gray";
+  return '<span class="pill '+cls+'">⚠️ リコール：'+esc(st)+"</span>"+
+    (v.recallCheckedAt?' <span class="muted small">確認 '+fmtDate(v.recallCheckedAt)+"</span>":"");
+}
+function vehicleForJob(j){
+  return state.vehicles.filter(function(v){return j.plate&&v.plate===j.plate})[0]||
+    state.vehicles.filter(function(v){return v.customer===j.customer&&(!j.car||v.car===j.car)})[0]||null;
+}
+function recallJobWarning(j){
+  if(j.status==="納車済み")return "";
+  var v=vehicleForJob(j);
+  if(!v||v.recallStatus!=="対象あり未改修")return "";
+  return '<div class="recall-warn">⚠️ リコール未改修の車両です'+
+    (v.recallNote?"："+esc(v.recallNote):"")+
+    '<div class="row" style="margin-top:8px"><button class="btn small danger" onclick="go(\'recall\')">リコール画面で確認する</button>'+
+    (v.vin?'<button class="btn small" onclick="copyVin(\''+v.id+'\')">📋 車台番号をコピー</button>':"")+"</div></div>";
+}
+function recallHomeBanner(){
+  var list=state.vehicles.filter(function(v){return v.recallStatus==="対象あり未改修"});
+  if(!list.length)return "";
+  return '<div class="recall-warn" style="margin:12px 0">⚠️ リコール未改修が '+list.length+' 台あります：'+
+    esc(list.slice(0,4).map(function(v){return v.customer+"（"+(v.car||"車")+"）"}).join("、"))+
+    (list.length>4?" ほか":"")+
+    ' <button class="btn small danger" onclick="go(\'recall\')">未改修リストを見る</button></div>';
+}
+function copyVin(id){
+  var v=findVehicle(id); if(!v||!v.vin){toast("車台番号がまだ登録されていません。車検証で確認して入れてください",false);return;}
+  function done(){toast("車台番号 "+v.vin+" をコピーしました。メーカー検索に貼ってください",false);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(v.vin).then(done,function(){fallbackCopy(v.vin);done();});
+  }else{fallbackCopy(v.vin);done();}
+}
+function copyVinAndOpen(id){
+  var v=findVehicle(id); if(!v)return;
+  if(v.vin)copyVin(id);
+  window.open(makerUrl(v.maker),"_blank","noopener");
+}
+function setRecallField(id,field,value){
+  var v=findVehicle(id); if(!v)return;
+  snapshot(); v[field]=value; save(); renderAll(); toast("リコール情報を保存しました",true);
+}
+function setRecallStatus(id,st){
+  var v=findVehicle(id); if(!v)return;
+  snapshot(); v.recallStatus=st;
+  if(st!=="未確認")v.recallCheckedAt=todayStr();
+  save(); renderAll(); toast(v.customer+" のリコール確認を「"+st+"」にしました",true);
+}
+function recallVehicleCard(v,editable){
+  var head='<div class="row between"><span class="big">'+esc(v.customer)+(v.sample?' <span class="sample-tag">見本</span>':"")+"</span>"+recallPill(v)+"</div>"+
+    '<div>🚗 <b>'+esc(v.car||"車")+"</b> "+(v.plate?'<span class="plate">'+esc(v.plate)+"</span>":"")+
+    (v.phone?' <span class="muted">☎ '+esc(v.phone)+"</span>":"")+"</div>"+
+    (v.maker||v.modelType||v.vin?'<div class="muted" style="font-weight:700">'+
+      [v.maker,v.modelType?"型式 "+v.modelType:"",v.vin?"車台番号 "+v.vin:""].filter(Boolean).map(esc).join(" ／ ")+"</div>":"")+
+    (v.recallNote?'<div style="font-weight:700">📝 '+esc(v.recallNote)+"</div>":"");
+  if(!editable){
+    return '<div class="card">'+head+
+      '<div class="row" style="margin-top:9px">'+
+      (v.vin?'<button class="btn small" onclick="copyVin(\''+v.id+'\')">📋 車台番号をコピー</button>':"")+
+      '<button class="btn small primary" onclick="copyVinAndOpen(\''+v.id+'\')">🔎 '+(v.vin?"コピーして":"")+"メーカー検索を開く</button>"+
+      '<button class="btn small" onclick="recallSearch=\''+esc(v.customer)+'\';renderRecall();document.getElementById(\'recallLedger\').scrollIntoView({behavior:\'smooth\'})">✏️ 記録を直す</button>'+
+      "</div></div>";
+  }
+  return '<div class="card">'+head+
+    '<div class="grid g2" style="gap:8px">'+
+    '<div><label class="f">メーカー</label><select onchange="setRecallField(\''+v.id+'\',\'maker\',this.value)">'+
+      '<option value=""'+(!v.maker?" selected":"")+'>未選択</option>'+
+      RECALL_MAKERS.map(function(m){return '<option'+(v.maker===m.name?" selected":"")+">"+esc(m.name)+"</option>"}).join("")+
+      '<option'+(v.maker==="その他"?" selected":"")+'>その他</option></select></div>'+
+    '<div><label class="f">型式（車検証）</label><input type="text" value="'+esc(v.modelType||"")+'" placeholder="例：DBA-MH34S" onchange="setRecallField(\''+v.id+'\',\'modelType\',this.value.trim())"></div>'+
+    '<div><label class="f">車台番号（車検証）</label><input type="text" class="vin" value="'+esc(v.vin||"")+'" placeholder="例：MH34S-123456" onchange="setRecallField(\''+v.id+'\',\'vin\',this.value.trim())"></div>'+
+    '<div><label class="f">確認した日</label><input type="date" value="'+esc(v.recallCheckedAt||"")+'" onchange="setRecallField(\''+v.id+'\',\'recallCheckedAt\',this.value)"></div>'+
+    "</div>"+
+    '<label class="f">確認の結果（押すと確認日が今日になります）</label><div class="chips">'+
+    RECALL_STATUSES.map(function(st){
+      var cls=st==="対象あり未改修"?" red":st==="対象なし"||st==="改修済み"?" green":" orange";
+      return '<button class="chip'+cls+((v.recallStatus||"未確認")===st?" on":"")+'" onclick="setRecallStatus(\''+v.id+'\',\''+st+'\')">'+st+"</button>";
+    }).join("")+"</div>"+
+    '<label class="f">対象リコールの内容メモ</label>'+
+    '<textarea placeholder="例：届出番号・不具合の内容・販売店の予約状況" onchange="setRecallField(\''+v.id+'\',\'recallNote\',this.value.trim())">'+esc(v.recallNote||"")+"</textarea>"+
+    '<div class="row" style="margin-top:9px">'+
+    (v.vin?'<button class="btn small" onclick="copyVin(\''+v.id+'\')">📋 車台番号をコピー</button>':"")+
+    '<button class="btn small primary" onclick="copyVinAndOpen(\''+v.id+'\')">🔎 '+(v.vin?"コピーして":"")+"メーカー検索を開く</button>"+
+    '<a class="btn small" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="'+MLIT_RECALL_SEARCH+'">🏛 国交省で届出を調べる</a>'+
+    "</div></div>";
+}
+function renderRecall(){
+  var unrepaired=state.vehicles.filter(function(v){return v.recallStatus==="対象あり未改修"});
+  var stale=state.vehicles.filter(function(v){
+    return !v.recallCheckedAt||daysUntil(v.recallCheckedAt)<-180;
+  }).sort(function(a,b){
+    if(!a.recallCheckedAt&&!b.recallCheckedAt)return 0;
+    if(!a.recallCheckedAt)return -1; if(!b.recallCheckedAt)return 1;
+    return a.recallCheckedAt<b.recallCheckedAt?-1:1;
+  });
+  var q=recallSearch.trim().toLowerCase();
+  var ledger=state.vehicles.filter(function(v){
+    if(!q)return true;
+    return (v.customer+" "+v.car+" "+v.plate+" "+(v.maker||"")+" "+(v.modelType||"")+" "+(v.vin||"")).toLowerCase().indexOf(q)>=0;
+  });
+  $("view-recall").innerHTML=
+  "<h1>⚠️ リコール情報・確認記録</h1>"+
+  '<p class="lead">対象かどうかは、車検証の<b>車台番号</b>でメーカー公式検索を確認するのが確実です。結果は下の台帳に残してください。入庫時に未改修なら伝票画面で警告が出ます。</p>'+
+  '<div class="comment">💬 ひとこと：'+(unrepaired.length?"未改修が "+unrepaired.length+" 台あります。お客さんへ案内して、販売店での無料改修につなげましょう。"
+    :stale.length?"しばらく確認していない車が "+stale.length+" 台あります。入庫のついでに車台番号で確認しましょう。"
+    :"未改修はありません。新しい入庫のたびに確認を続けましょう。")+"</div>"+
+  '<h2>🏛 国土交通省「自動車不具合情報ホットライン」</h2>'+
+  '<div class="grid g3">'+
+    '<a class="maker-link" target="_blank" rel="noopener" href="'+MLIT_RECALL_SEARCH+'">🔎 リコール情報検索<span class="sub">車名・型式・届出日などで届出内容を検索できます（車台番号での個別確認はメーカー検索へ）</span></a>'+
+    '<a class="maker-link" target="_blank" rel="noopener" href="'+MLIT_MAKER_LIST+'">📋 メーカー検索ページ一覧<span class="sub">各メーカーの車台番号検索ページへの公式リンク集</span></a>'+
+    '<a class="maker-link" href="tel:0120744960">☎️ 不具合情報ホットライン<span class="sub" style="font-size:17px;color:var(--ink)">0120-744-960</span></a>'+
+  "</div>"+
+  '<h2>🏭 メーカー公式の車台番号検索</h2>'+
+  '<p class="muted" style="font-weight:800">台帳の「コピーしてメーカー検索を開く」を押すと、車台番号をコピーした状態で開きます。検索欄に貼り付けてください（ハイフンの前後を分けて入れるメーカーもあります）。</p>'+
+  '<div class="maker-grid">'+RECALL_MAKERS.map(function(m){
+      return '<a class="maker-link" target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.name)+
+        '<span class="sub">'+esc(m.note)+"</span></a>";
+    }).join("")+"</div>"+
+  '<h2>🚨 リコール未改修リスト（'+unrepaired.length+"台）</h2>"+
+  (unrepaired.length?'<div class="grid g2">'+unrepaired.map(function(v){return recallVehicleCard(v,false)}).join("")+"</div>"
+    :'<div class="empty">未改修の車両はありません。</div>')+
+  '<h2>🕰 しばらく確認していない車両（未確認・180日以上前）</h2>'+
+  (stale.length?'<div class="grid g2">'+stale.map(function(v){
+      var d=v.recallCheckedAt?-daysUntil(v.recallCheckedAt):null;
+      return '<div class="card"><div class="row between"><span class="big">'+esc(v.customer)+(v.sample?' <span class="sample-tag">見本</span>':"")+"</span>"+
+        (d===null?'<span class="pill yellow">まだ未確認</span>':'<span class="pill orange">確認から '+d+"日</span>")+"</div>"+
+        '<div>🚗 <b>'+esc(v.car||"車")+"</b> "+(v.plate?'<span class="plate">'+esc(v.plate)+"</span>":"")+
+        (v.phone?' <span class="muted">☎ '+esc(v.phone)+"</span>":"")+"</div>"+
+        '<div style="margin-top:4px">'+recallPill(v)+"</div>"+
+        '<div class="row" style="margin-top:9px">'+
+        (v.vin?'<button class="btn small" onclick="copyVin(\''+v.id+'\')">📋 車台番号をコピー</button>':"")+
+        '<button class="btn small primary" onclick="copyVinAndOpen(\''+v.id+'\')">🔎 '+(v.vin?"コピーして":"")+"メーカー検索を開く</button>"+
+        "</div></div>";
+    }).join("")+"</div>"
+    :'<div class="empty">全車両、180日以内に確認できています。</div>')+
+  '<h2 id="recallLedger">📒 車両ごとのリコール台帳</h2>'+
+  '<input type="search" placeholder="🔍 名前・車・ナンバー・型式・車台番号で探す" value="'+esc(recallSearch)+
+  '" oninput="recallSearch=this.value;renderRecall()" style="font-size:18px;margin-bottom:12px">'+
+  (ledger.length?'<div class="grid g2">'+ledger.map(function(v){return recallVehicleCard(v,true)}).join("")+"</div>"
+    :'<div class="empty">該当する車両がありません。車両は「顧客・車」「車検・定期」の台帳から足せます。</div>');
+}
+</script>
+<script>
+/* ================= v3 もりもり追加 ================= */
+var CHECK_ITEMS=[
+ ["ブレーキ",["ブレーキパッド残量","ブレーキフルード量・汚れ","ブレーキホース・配管","駐車ブレーキの効き"]],
+ ["タイヤ・足回り",["タイヤ残溝（1.6mm以上）","タイヤのひび割れ・偏摩耗","空気圧","ホイールナットの緩み"]],
+ ["エンジン",["エンジンオイル量・汚れ","冷却水量","ファンベルトの張り・ひび","バッテリー電圧・ターミナル"]],
+ ["灯火・電装",["ヘッドライト・ブレーキランプ","ウインカー・ハザード","ホーン","ワイパーゴム・ウォッシャー液"]],
+ ["下回り・その他",["オイル漏れ・水漏れ","マフラー腐食・排気漏れ","ドライブシャフトブーツ","エアコンフィルター"]]
+];
+var OBD_CODES=[
+ ["P0300","ランダム／複数気筒の失火","プラグ・コイル・インジェクター・圧縮を順に確認"],
+ ["P0301〜P0304","特定気筒の失火（末尾が気筒番号）","該当気筒のコイル／プラグを他気筒と入れ替えて再現するか見る"],
+ ["P0171","燃料が薄い（リーン）","吸気漏れ、エアフロ、燃料ポンプ圧力"],
+ ["P0172","燃料が濃い（リッチ）","エアフロ、インジェクター漏れ、水温センサー"],
+ ["P0420","触媒の効率低下","まず失火・排気漏れを直してから。O2センサー波形確認"],
+ ["P0440系","蒸発ガス（EVAP）系","燃料キャップの締め忘れが最多。パージバルブ・配管"],
+ ["P0500","車速センサー系","センサー・配線・メーター信号"],
+ ["P0700系","CVT／AT制御系","フルード状態とメーカー整備情報を確認"],
+ ["C0035系","ABS車輪速センサー系","センサー汚れ・断線・ハブ側の信号"],
+ ["B系","ボディ電装系（エアバッグ等）","安易に消去しない。整備手順と安全確保を優先"]
+];
+var SEASON_GUIDE=[
+ [1,"🎍 年明け点検","車検切れ・バッテリー上がりの相談が増える時期。始動不良の声かけを。"],
+ [2,"🚗 車検繁忙期の入口","3月満了車へ前倒し案内。代車と予約枠を確保。"],
+ [3,"🔥 車検ピーク","年度末。部品の先行発注と納車スケジュールの確認を。"],
+ [4,"🌸 黄砂・新生活","黄砂で汚れた車の洗車・エアフィルター案内。GW前点検の声かけ。"],
+ [5,"☔ 梅雨入り前（鹿児島は早め）","ワイパーゴム・エアコン・雨漏り相談の準備。フィルター在庫確認。"],
+ [6,"☔ 梅雨本番","ワイパー交換・エアコン修理・ガラスの油膜取り案内が効く時期。"],
+ [7,"🌋 桜島の降灰＋猛暑","降灰後は早めの洗車とエアフィルター点検を案内。バッテリー上がりも増加。"],
+ [8,"🌀 台風シーズン","台風前の点検案内（タイヤ・ワイパー・バッテリー）。お盆休みの確認も。"],
+ [9,"🌀 台風・秋車検","台風後の冠水・飛来物ダメージ相談に備える。秋の車検案内開始。"],
+ [10,"🍂 秋の点検","12か月点検・タイヤの状態確認。冬タイヤの在庫チェック。"],
+ [11,"🛞 タイヤ交換シーズン","山間部・県外へ行く人へ冬タイヤ案内。預かりタイヤの残溝確認。"],
+ [12,"🎍 年末","12/29〜1/3は車検場休み。部品注文の締切と年末年始の案内を早めに。"]
+];
+var KAGOSHIMA_TEMPLATES=[
+ ["🌋 桜島の降灰あとのご案内","桜島の降灰でお車が汚れてしまった方へ。灰はそのままにすると塗装やワイパーゴムを傷めることがあります。早めの洗車と、エアフィルター・エアコンフィルターの点検をおすすめします。お気軽にご相談ください。"],
+ ["🌀 台風前の点検のご案内","台風が近づく前に、タイヤの残溝・空気圧、ワイパーゴム、バッテリーの点検をおすすめします。冠水した道路は無理に通らず、安全第一でお過ごしください。点検のご予約はお電話でどうぞ。"],
+ ["☔ 梅雨前のワイパー案内","梅雨の前にワイパーゴムの交換とガラスの油膜取りはいかがですか。拭き残しやビビりがある場合は交換の合図です。エアコンの効きも合わせて点検できます。"],
+ ["🛞 タイヤ交換シーズンのご案内","タイヤ交換の時期になりました。残溝が少ないタイヤは雨の日に滑りやすくなります。預かりタイヤの状態確認も含め、早めのご予約をおすすめします。"]
+];
+var WASH_MENU=[
+ ["手洗い洗車（軽）",2000],["手洗い洗車（普通車）",3000],["室内清掃・掃除機",2000],
+ ["ガラス油膜取り＋撥水",4000],["ヘッドライト磨き（左右）",6000],
+ ["簡易コーティング",12000],["本格コーティング（要見積）",45000],["降灰後の洗車＋フィルター点検",3500]
+];
+var FAQ_LIST=[
+ ["車検費用の内訳は？","大きく分けて「法定費用（重量税・自賠責・印紙代）」と「整備代（点検整備の工賃＋部品代）」です。法定費用はどこで受けてもほぼ同じで、差が出るのは整備の内容です。当店では見積書で内訳をお渡しします。"],
+ ["オイル交換の時期は？","目安は走行5,000kmまたは6か月ごと（軽自動車やシビアコンディションは3,000km／3か月）。オイルフィルターはオイル交換2回に1回が目安です。"],
+ ["タイヤはいつ替える？","残溝1.6mmが使用限度で、3mm前後から雨の日の性能が落ちます。製造から5年以上経ったタイヤは、溝があってもひび割れ点検をおすすめします。"],
+ ["バッテリーの寿命は？","目安は2〜4年。朝の始動が重い、ライトが暗いなどの症状が出たら早めに点検を。突然上がる前に交換が安心です。"],
+ ["車検は何日前から受けられる？","満了日の1か月前から受けても、次回の満了日は短くなりません。混む時期は早めの予約がおすすめです。"],
+ ["代車はありますか？","台数に限りがありますがご用意できます。予約のときに「代車希望」とお伝えください。"],
+ ["支払い方法は？","現金・振込・カードに対応しています（カード手数料や分割についてはお気軽にご相談ください）。"]
+];
+function addMonths(dateStr,n){
+  if(!dateStr)return "";
+  var d=new Date(dateStr+"T00:00:00"); d.setMonth(d.getMonth()+n); return dstr(d);
+}
+function monthsBetween(a,b){
+  if(!a||!b)return null;
+  var x=new Date(a+"T00:00:00"), y=new Date(b+"T00:00:00");
+  return Math.round((y-x)/86400000/30.44*10)/10;
+}
+function ensureV3(){
+  ["checkSheets","consumables","fuelLogs","fitments","expenses","reviews","equipment",
+   "qualifications","wasteLogs","diary","insurers","accidents","appraisals","customerProfiles","localEvents"]
+  .forEach(function(k){ if(!Array.isArray(state[k]))state[k]=[]; });
+  if(!state.settings)state.settings=emptyState().settings;
+  if(state.settings.monthlyTarget==null)state.settings.monthlyTarget=500000;
+  if(state.settings.cardFeeRate==null)state.settings.cardFeeRate=3.0;
+  state.vehicles.forEach(function(v){
+    ["tireSize","tread","tireYear","tireSeason","tireStorage","color","grade","keyMemo","etcMemo","area"]
+    .forEach(function(f){ if(v[f]==null)v[f]=""; });
+  });
+  state.loaners.forEach(function(l){
+    if(l.insuranceDue==null)l.insuranceDue=""; if(l.inspectionDue==null)l.inspectionDue="";
+  });
+  state.jobs.forEach(function(j){ if(j.payMemo==null)j.payMemo=""; });
+  if(hasSample()&&!state.settings.v3seeded){
+    state.settings.v3seeded=true;
+    var t=todayStr();
+    var v0=state.vehicles[0], v1=state.vehicles[1];
+    if(v0){v0.tireSize="145/80R12";v0.tread="4.5";v0.tireYear=String(new Date().getFullYear()-3);
+      v0.tireSeason="夏タイヤ";v0.tireStorage="工場奥の棚 A-1（冬タイヤ預かり）";v0.area="伊集院";v0.color="白";v0.grade="農繁仕様";v0.keyMemo="スペアキー預かりあり";v0.etcMemo="ETCなし";}
+    if(v1){v1.tireSize="155/65R14";v1.tread="2.8";v1.tireYear=String(new Date().getFullYear()-6);
+      v1.tireSeason="夏タイヤ";v1.tireStorage="";v1.area="鹿児島";v1.color="シルバー";v1.grade="FX";v1.keyMemo="";v1.etcMemo="ETCあり";}
+    state.consumables=[
+      {id:uid(),sample:true,vehicleId:v1?v1.id:"",customer:v1?v1.customer:"",type:"バッテリー",date:addMonths(t,-38),interval:36,memo:"（見本）40B19L"},
+      {id:uid(),sample:true,vehicleId:v0?v0.id:"",customer:v0?v0.customer:"",type:"ブレーキフルード",date:addMonths(t,-20),interval:24,memo:"（見本）車検時に交換"},
+      {id:uid(),sample:true,vehicleId:v0?v0.id:"",customer:v0?v0.customer:"",type:"エアコンフィルター",date:addMonths(t,-11),interval:12,memo:"（見本）降灰で汚れやすい"}
+    ];
+    state.fitments=[
+      {id:uid(),sample:true,car:"軽自動車（一般例・要確認）",oil:"約3L／5W-30",plug:"要確認",wiper:"要確認",battery:"40B19L等（要確認）",memo:"型式で必ず確認してから発注"},
+      {id:uid(),sample:true,car:"ワゴンR（見本・要確認）",oil:"要確認",plug:"要確認",wiper:"要確認",battery:"要確認",memo:"実車で確認したら書き換える"}
+    ];
+    state.equipment=[
+      {id:uid(),sample:true,name:"リフト（2柱）",last:addMonths(t,-11),next:addMonths(t,1),memo:"（見本）年1回の点検目安"},
+      {id:uid(),sample:true,name:"トルクレンチ",last:addMonths(t,-13),next:addDays(t,-20),memo:"（見本）校正期限の例"},
+      {id:uid(),sample:true,name:"故障診断機",last:addMonths(t,-6),next:addMonths(t,2),memo:"（見本）ソフト更新期限"}
+    ];
+    state.qualifications=[
+      {id:uid(),sample:true,person:"工場長（見本）",name:"自動車整備士2級",expiry:"",memo:"講習の受講期限をここに"},
+      {id:uid(),sample:true,person:"（見本）",name:"自動車検査員",expiry:addMonths(t,3),memo:"（見本）更新講習の目安"}
+    ];
+    state.expenses=[
+      {id:uid(),sample:true,date:addDays(t,-2),cat:"仕入れ",amount:48200,supplier:"〇〇部品商会",memo:"（見本）部品仕入れ"},
+      {id:uid(),sample:true,date:addDays(t,-5),cat:"光熱費",amount:18600,supplier:"",memo:"（見本）電気代"},
+      {id:uid(),sample:true,date:addDays(t,-9),cat:"工具・設備",amount:9800,supplier:"",memo:"（見本）トルクレンチ"}
+    ];
+    state.diary=[{id:uid(),sample:true,date:t,text:"（見本）朝、部品商から納期遅れの連絡。鈴木さんのパッドは明日午前着。",handover:"明日：佐藤さんの車検入庫、代車ミラを洗車しておく"}];
+    state.wasteLogs=[
+      {id:uid(),sample:true,date:addDays(t,-4),type:"廃油",qty:"ドラム缶 1本",collector:"〇〇回収業者"},
+      {id:uid(),sample:true,date:addDays(t,-12),type:"廃タイヤ",qty:"12本",collector:"△△タイヤ"}
+    ];
+    state.reviews=[{id:uid(),sample:true,date:addDays(t,-6),customer:"渡辺さん（見本）",rating:5,comment:"（見本）説明が分かりやすかった",referredBy:"山田さん（見本）"}];
+    state.insurers=[{id:uid(),sample:true,name:"（見本）〇〇損保 事故受付",tel:"0120-000-000",memo:"契約している保険会社の番号に書き換えてください"}];
+    if(state.loaners[0]){state.loaners[0].insuranceDue=addMonths(t,5);state.loaners[0].inspectionDue=addMonths(t,8);}
+    if(state.loaners[1]){state.loaners[1].insuranceDue=addDays(t,18);state.loaners[1].inspectionDue=addMonths(t,14);}
+  }
+}
+function profileOf(name){
+  var p=state.customerProfiles.filter(function(x){return x.name===name})[0];
+  return p||{name:name,birthday:"",anniversary:"",address:"",memo:"",nengajo:true};
+}
+function customerRank(name){
+  var jobs=state.jobs.filter(function(j){return j.customer===name});
+  var paid=jobs.filter(function(j){return j.paid}).reduce(function(a,j){return a+jobTotals(j).total},0);
+  var last=jobs.length?jobs.map(function(j){return j.date}).sort().pop():"";
+  var rank=paid>=300000||jobs.length>=10?"👑 VIP":paid>=100000||jobs.length>=5?"⭐ 常連":jobs.length>=2?"🔁 リピート":"🌱 新規";
+  var freq="";
+  if(jobs.length>=2){
+    var dates=jobs.map(function(j){return j.date}).sort();
+    var span=(new Date(dates[dates.length-1])-new Date(dates[0]))/86400000;
+    if(span>0)freq="約"+Math.max(1,Math.round(span/(jobs.length-1)/30.44*10)/10)+"か月に1回";
+  }
+  return {rank:rank,count:jobs.length,paid:paid,last:last,freq:freq};
+}
+function seasonalCard(){
+  var m=new Date().getMonth()+1;
+  var g=SEASON_GUIDE.filter(function(x){return x[0]===m})[0];
+  return '<div class="card" style="margin:12px 0"><div class="row between"><b>'+esc(g[1])+'（今月の案内）</b>'+
+    '<button class="btn small" onclick="estTab=\'msg\';renderEstimate();go(\'estimate\')">💬 案内文を作る</button></div>'+
+    '<p class="small" style="font-weight:700;margin:6px 0 0">'+esc(g[2])+
+    '<br><span class="muted">🌋 鹿児島メモ：桜島の降灰後は洗車・エアフィルター点検の声かけが喜ばれます。台風前はタイヤ・ワイパー・バッテリー点検を。</span></p></div>';
+}
+function dashboardExtra(){
+  var t=todayStr(), ym=t.slice(0,7);
+  var monthPaid=state.jobs.filter(function(j){return j.paid&&(j.paidDate||j.date).slice(0,7)===ym})
+    .reduce(function(a,j){return a+jobTotals(j).total},0);
+  var target=num(state.settings.monthlyTarget)||1;
+  var pct=Math.min(100,Math.round(monthPaid/target*100));
+  var dayOfMonth=new Date().getDate();
+  var daysInMonth=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+  var pace=Math.round(dayOfMonth/daysInMonth*100);
+  var shaken=state.jobs.filter(function(j){return j.date.slice(0,7)===ym&&(j.menus||[]).indexOf("車検")>=0}).length;
+  var unpaid=state.jobs.filter(isUnpaid);
+  var recall=state.vehicles.filter(function(v){return v.recallStatus==="対象あり未改修"}).length;
+  var comment=pct>=100?"今月の売上目標を達成しました。お疲れさまです！"
+    :pct>=pace?"目標ペースを上回っています。この調子で車検案内を続けましょう。"
+    :unpaid.length?"未請求の回収が目標達成の近道です。まず "+unpaid.length+" 件に声かけを。"
+    :"目標まであと "+yen(Math.max(0,target-monthPaid))+"。車検が近い人への電話が一番の営業です。";
+  return '<div class="card" style="margin:12px 0"><div class="row between"><b>🎯 今月のダッシュボード</b>'+
+    '<span class="row"><label class="small" style="font-weight:900">月目標（円）</label>'+
+    '<input type="number" min="0" step="10000" value="'+esc(state.settings.monthlyTarget)+'" style="width:150px;padding:6px 10px" onchange="setMonthlyTarget(this.value)"></span></div>'+
+    '<div class="progress" role="img" aria-label="売上目標の進捗 '+pct+'パーセント"><div style="width:'+pct+'%"></div></div>'+
+    '<div class="row between small" style="font-weight:900"><span>今月の入金 '+yen(monthPaid)+' ／ 目標 '+yen(target)+'（'+pct+'％）</span>'+
+    '<span class="muted">月の経過 '+pace+'％</span></div>'+
+    '<div class="grid g4" style="margin-top:10px">'+
+    '<div class="stat"><div class="n">'+shaken+'</div><div class="l">今月の車検入庫（台）</div></div>'+
+    '<div class="stat'+(unpaid.length?" bad":"")+'"><div class="n">'+unpaid.length+'</div><div class="l">未収（件）</div></div>'+
+    '<div class="stat'+(recall?" bad":"")+'"><div class="n">'+recall+'</div><div class="l">リコール未改修（台）</div></div>'+
+    '<div class="stat"><div class="n">'+state.jobs.filter(function(j){return j.date===t}).length+'</div><div class="l">今日の入庫（台）</div></div></div>'+
+    '<p class="small" style="font-weight:800;margin:10px 0 0">💬 ひとこと：'+esc(comment)+'</p></div>';
+}
+function setMonthlyTarget(v){ snapshot(); state.settings.monthlyTarget=Math.max(0,num(v)); save(); renderAll(); toast("今月の売上目標を保存しました",true); }
+</script>
+<script>
+/* ================= 作業工程ボード（カンバン） ================= */
+var dragJobId=null;
+function renderBoard(){
+  var cols=["受付","作業中","部品待ち","完了"];
+  var delivered=state.jobs.filter(function(j){return j.status==="納車済み"}).slice(0,8);
+  function card(j){
+    var idx=STATUSES.indexOf(j.status);
+    return '<div class="kanban-card" draggable="true" ondragstart="dragJobId=\''+j.id+'\'" ondragend="dragJobId=null">'+
+      '<b>'+jobTitle(j)+'</b> <span class="muted">'+esc(j.car||"")+'</span>'+
+      (j.plate?'<br><span class="plate">'+esc(j.plate)+'</span>':"")+
+      '<div class="small muted" style="font-weight:700">'+esc((j.menus||[]).join("・")||"作業")+
+      (j.dueDate?" ／ 約束 "+fmtDate(j.dueDate):"")+'</div>'+
+      (isUnpaid(j)?'<span class="pill red">未請求 '+yen(jobTotals(j).total)+'</span> ':"")+
+      '<div class="row" style="margin-top:7px">'+
+      (idx>0?'<button class="btn small" onclick="setStatus(\''+j.id+'\',\''+STATUSES[idx-1]+'\')">◀ '+STATUSES[idx-1]+'</button>':"")+
+      (idx<STATUSES.length-1?'<button class="btn small primary" onclick="setStatus(\''+j.id+'\',\''+STATUSES[idx+1]+'\')">'+STATUSES[idx+1]+' ▶</button>':"")+
+      '<button class="btn small" onclick="openJob(\''+j.id+'\')">伝票</button></div></div>';
+  }
+  $("view-board").innerHTML=
+  "<h1>📌 作業工程ボード</h1>"+
+  '<p class="lead">工場全体の流れを一目で。カードをドラッグするか、◀ ▶ ボタンで工程を進められます。</p>'+
+  '<div class="kanban">'+cols.map(function(st){
+    var list=state.jobs.filter(function(j){return j.status===st});
+    return '<div class="kanban-col" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');if(dragJobId)setStatus(dragJobId,\''+st+'\')">'+
+      '<h3 style="margin:2px 0 10px">'+st+' <span class="pill blue">'+list.length+'台</span></h3>'+
+      (list.length?list.map(card).join(""):'<p class="muted small" style="font-weight:800">なし</p>')+"</div>";
+  }).join("")+"</div>"+
+  '<h2>✅ 納車済み（直近）</h2>'+
+  (delivered.length?'<div class="grid g4">'+delivered.map(card).join("")+"</div>"
+    :'<div class="empty">納車済みの車はまだありません。</div>');
+}
+/* ================= 点検チェックシート ================= */
+var checkVehicleId=null, checkKind="12か月点検", checkMarks={}, checkMemo="";
+function checkSheetFor(vid){ return state.checkSheets.filter(function(c){return c.vehicleId===vid})[0]; }
+function renderCheck(){
+  if(!checkVehicleId||!findVehicle(checkVehicleId)) checkVehicleId=state.vehicles.length?state.vehicles[0].id:null;
+  var v=checkVehicleId?findVehicle(checkVehicleId):null;
+  var saved=v?checkSheetFor(v.id):null;
+  var marks=(saved&&saved.kind===checkKind)?saved.marks:checkMarks;
+  var counts={"○":0,"△":0,"×":0,"":0};
+  CHECK_ITEMS.forEach(function(g){g[1].forEach(function(it){counts[marks[it]||""]=(counts[marks[it]||""]||0)+1;});});
+  var bad=CHECK_ITEMS.reduce(function(a,g){return a.concat(g[1].filter(function(it){return marks[it]==="△"||marks[it]==="×"}))},[]);
+  $("view-check").innerHTML=
+  "<h1>✅ 点検チェックシート</h1>"+
+  '<p class="lead">12か月点検・車検前点検の項目を ○（良好）△（注意）×（要修理）で記録。印刷してお客さんへの説明に使えます。</p>'+
+  '<div class="grid g3"><div><label class="f">どの車ですか？</label><select onchange="checkVehicleId=this.value;checkMarks={};renderCheck()">'+
+    state.vehicles.map(function(x){return '<option value="'+x.id+'"'+(v&&x.id===v.id?" selected":"")+">"+esc(x.customer)+" ／ "+esc(x.car||"")+" ／ "+esc(x.plate||"")+"</option>"}).join("")+
+  '</select></div><div><label class="f">点検の種類</label><div class="chips" style="margin:0">'+
+    ["12か月点検","車検前点検"].map(function(k){return '<button class="chip'+(checkKind===k?" on":"")+'" onclick="checkKind=\''+k+'\';checkMarks={};renderCheck()">'+k+"</button>"}).join("")+
+  '</div></div><div class="card" style="padding:10px 14px"><b>結果：○ '+counts["○"]+' ／ △ '+counts["△"]+' ／ × '+counts["×"]+' ／ 未記入 '+counts[""]+"</b>"+
+  (saved?'<div class="muted small">保存済み：'+fmtDateY(saved.date)+"（"+esc(saved.kind)+"）</div>":"")+"</div></div>"+
+  (v?CHECK_ITEMS.map(function(g){
+    return '<h2>'+esc(g[0])+'</h2><div class="grid g2">'+g[1].map(function(it){
+      var m=marks[it]||"";
+      return '<div class="card check-row"><span style="font-weight:900">'+esc(it)+'</span><span class="row">'+
+        ["○","△","×"].map(function(s){
+          return '<button class="mark-btn'+(m===s?" on mark-"+(s==="○"?"ok":s==="△"?"warn":"bad"):"")+'" onclick="setCheckMark(\''+esc(it)+'\',\''+s+'\')" aria-label="'+esc(it)+" "+s+'">'+s+"</button>";
+        }).join("")+"</span></div>";
+    }).join("")+"</div>";
+  }).join("")+
+  '<label class="f">お客さんへの説明メモ</label><textarea id="checkMemoInput" placeholder="例：ブレーキパッド残り3mm。次回車検までに交換をおすすめします">'+esc(saved&&saved.kind===checkKind?saved.memo||"":checkMemo)+"</textarea>"+
+  '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveCheckSheet()">💾 チェックシートを保存</button>'+
+  '<button class="btn orange" onclick="printCheckSheet()">🖨 顧客説明用に印刷</button>'+
+  (bad.length?'<button class="btn" onclick="checkToBilling()">△×項目をお会計の見積に入れる（'+bad.length+'件）</button>':"")+"</div>"+
+  (bad.length?'<div class="comment">⚠️ 注意・要修理：'+bad.map(function(it){return esc(it)+"（"+marks[it]+"）"}).join("、")+"</div>":"")
+  :'<div class="empty">台帳に車がありません。まず「車検・定期」から車を足してください。</div>');
+}
+function currentCheckMarks(){
+  var v=findVehicle(checkVehicleId); if(!v)return {};
+  var saved=checkSheetFor(v.id);
+  if(saved&&saved.kind===checkKind&&!Object.keys(checkMarks).length) checkMarks=JSON.parse(JSON.stringify(saved.marks||{}));
+  return checkMarks;
+}
+function setCheckMark(item,mark){
+  var marks=currentCheckMarks();
+  marks[item]=marks[item]===mark?"":mark;
+  if($("checkMemoInput"))checkMemo=$("checkMemoInput").value;
+  renderCheck();
+}
+function saveCheckSheet(){
+  var v=findVehicle(checkVehicleId); if(!v)return;
+  snapshot();
+  var marks=currentCheckMarks();
+  var rec={id:uid(),vehicleId:v.id,customer:v.customer,car:v.car,plate:v.plate,kind:checkKind,
+    date:todayStr(),marks:JSON.parse(JSON.stringify(marks)),memo:$("checkMemoInput")?$("checkMemoInput").value.trim():""};
+  state.checkSheets=state.checkSheets.filter(function(c){return c.vehicleId!==v.id});
+  state.checkSheets.unshift(rec);
+  save(); renderAll(); toast(v.customer+" の点検チェックシートを保存しました",true);
+}
+function printCheckSheet(){
+  var v=findVehicle(checkVehicleId); if(!v)return;
+  var marks=currentCheckMarks();
+  var memo=$("checkMemoInput")?$("checkMemoInput").value.trim():"";
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.15em'>点検結果のお知らせ</h2>"+
+    "<p>"+esc(v.customer.replace(/（見本）$/,""))+" 様　車両："+esc(v.car||"")+"（"+esc(v.plate||"")+"）<br>"+
+    esc(checkKind)+"　"+fmtDateY(todayStr())+"　"+esc(state.settings.shop)+"</p>"+
+    "<p>○＝良好　△＝注意（早めの交換・修理をおすすめ）　×＝要修理</p>"+
+    CHECK_ITEMS.map(function(g){
+      return "<h3>"+esc(g[0])+"</h3><table><tr><th>項目</th><th style='width:90px'>結果</th></tr>"+
+        g[1].map(function(it){return "<tr><td>"+esc(it)+"</td><td style='text-align:center;font-size:20px;font-weight:900'>"+esc(marks[it]||"—")+"</td></tr>"}).join("")+"</table>";
+    }).join("")+
+    (memo?"<p><b>説明メモ：</b>"+esc(memo)+"</p>":"")+
+    "<p style='margin-top:22px'>ご不明な点はお気軽にお尋ねください。ありがとうございました。</p>";
+  $("printOverlay").classList.add("on");
+}
+function checkToBilling(){
+  var v=findVehicle(checkVehicleId); if(!v)return;
+  var marks=currentCheckMarks();
+  var bad=CHECK_ITEMS.reduce(function(a,g){return a.concat(g[1].filter(function(it){return marks[it]==="△"||marks[it]==="×"}))},[]);
+  var job=state.jobs.filter(function(j){return j.plate&&j.plate===v.plate&&j.status!=="納車済み"})[0]||
+          state.jobs.filter(function(j){return j.customer===v.customer&&j.status!=="納車済み"})[0];
+  if(!job){toast("この車の伝票がありません。先に受付してください",false);return;}
+  snapshot();
+  bad.forEach(function(it){ job.items.push({name:it+"（点検で"+marks[it]+"・要見積）",kind:"工賃",qty:1,price:0,cost:0}); });
+  save(); renderAll(); openBilling(job.id);
+  toast("△×項目を見積に入れました。金額を入れてください",true);
+}
+/* ================= タイヤ・寿命・燃費 ================= */
+var careVehicleId=null;
+function tireWarnings(v){
+  var w=[];
+  var tread=num(v.tread);
+  if(v.tread&&tread<=1.6)w.push({cls:"red",text:"残溝 "+v.tread+"mm（使用限度1.6mm以下・要交換）"});
+  else if(v.tread&&tread<=3.2)w.push({cls:"orange",text:"残溝 "+v.tread+"mm（そろそろ交換時期）"});
+  var year=num(v.tireYear);
+  if(year&&new Date().getFullYear()-year>=5)w.push({cls:"orange",text:"製造 "+year+"年（"+(new Date().getFullYear()-year)+"年経過・ひび割れ点検を）"});
+  return w;
+}
+function consumableDue(c){ return addMonths(c.date,num(c.interval)||12); }
+function renderCare(){
+  if(!careVehicleId||!findVehicle(careVehicleId)) careVehicleId=state.vehicles.length?state.vehicles[0].id:null;
+  var v=careVehicleId?findVehicle(careVehicleId):null;
+  var nowYear=new Date().getFullYear();
+  var tireList=state.vehicles.filter(function(x){return tireWarnings(x).length});
+  var cons=state.consumables.slice().sort(function(a,b){return consumableDue(a)<consumableDue(b)?-1:1});
+  var consWarn=cons.filter(function(c){var d=daysUntil(consumableDue(c));return d!==null&&d<=60});
+  var html="<h1>🛞 タイヤ・消耗品寿命・燃費</h1>"+
+  '<p class="lead">タイヤの残溝・製造年・預かり場所、バッテリー等の交換時期、走行距離と燃費をまとめて管理します。</p>'+
+  '<div class="comment">💬 ひとこと：'+(tireList.length?"タイヤに注意が必要な車が "+tireList.length+" 台あります。来店時に声をかけましょう。"
+    :consWarn.length?"交換時期が近い消耗品が "+consWarn.length+" 件あります。"
+    :"タイヤ・消耗品とも大きな注意はありません。")+"</div>"+
+  '<label class="f">どの車ですか？</label><select onchange="careVehicleId=this.value;renderCare()">'+
+    state.vehicles.map(function(x){return '<option value="'+x.id+'"'+(v&&x.id===v.id?" selected":"")+">"+esc(x.customer)+" ／ "+esc(x.car||"")+" ／ "+esc(x.plate||"")+"</option>"}).join("")+
+  "</select>";
+  if(v){
+    var tw=tireWarnings(v);
+    html+='<h2>🛞 タイヤ管理・車両の細部（'+esc(v.customer)+" ／ "+esc(v.car||"")+'）</h2>'+
+    (tw.length?'<div class="row">'+tw.map(function(w){return '<span class="pill '+w.cls+'">⚠️ '+esc(w.text)+"</span>"}).join("")+"</div>":"")+
+    '<div class="card" style="margin-top:10px"><div class="grid g4">'+
+    '<div><label class="f">タイヤサイズ</label><input type="text" id="careTireSize" value="'+esc(v.tireSize)+'" placeholder="例：155/65R14"></div>'+
+    '<div><label class="f">残溝（mm）</label><input type="number" step="0.1" min="0" id="careTread" value="'+esc(v.tread)+'" placeholder="例：4.5"></div>'+
+    '<div><label class="f">製造年（西暦）</label><input type="number" id="careTireYear" value="'+esc(v.tireYear)+'" placeholder="例：'+(nowYear-2)+'"></div>'+
+    '<div><label class="f">種類</label><select id="careTireSeason">'+["","夏タイヤ","冬タイヤ（スタッドレス）","オールシーズン"].map(function(s){return '<option'+(v.tireSeason===s?" selected":"")+">"+s+"</option>"}).join("")+"</select></div>"+
+    '<div><label class="f">預かりタイヤの保管場所</label><input type="text" id="careTireStorage" value="'+esc(v.tireStorage)+'" placeholder="例：工場奥の棚 A-1"></div>'+
+    '<div><label class="f">車の色</label><input type="text" id="careColor" value="'+esc(v.color)+'" placeholder="例：パールホワイト"></div>'+
+    '<div><label class="f">グレード</label><input type="text" id="careGrade" value="'+esc(v.grade)+'" placeholder="例：FX"></div>'+
+    '<div><label class="f">地区</label><select id="careArea">'+AREAS.map(function(a){return '<option'+((v.area||"その他")===a?" selected":"")+">"+a+"</option>"}).join("")+"</select></div>"+
+    '<div><label class="f">キー預かりメモ</label><input type="text" id="careKey" value="'+esc(v.keyMemo)+'" placeholder="例：スペアキー預かりあり"></div>'+
+    '<div><label class="f">ETC有無メモ</label><input type="text" id="careEtc" value="'+esc(v.etcMemo)+'" placeholder="例：ETCあり"></div>'+
+    '</div><button class="btn primary" style="margin-top:12px" onclick="saveCareVehicle()">タイヤ・細部メモを保存</button></div>';
+  }
+  if(tireList.length){
+    html+='<h2>⚠️ タイヤ注意リスト</h2><div class="grid g3">'+tireList.map(function(x){
+      return '<div class="card"><b>'+esc(x.customer)+'</b> <span class="muted">'+esc(x.car||"")+" ／ "+esc(x.plate||"")+"</span>"+
+        tireWarnings(x).map(function(w){return '<div><span class="pill '+w.cls+'">'+esc(w.text)+"</span></div>"}).join("")+
+        (x.tireStorage?'<div class="muted small">預かり：'+esc(x.tireStorage)+"</div>":"")+"</div>";
+    }).join("")+"</div>";
+  }
+  html+='<h2>🔋 バッテリー・消耗品の寿命</h2>'+
+  (cons.length?'<div class="grid g3">'+cons.map(function(c){
+    var due=consumableDue(c), d=daysUntil(due), age=monthsBetween(c.date,todayStr());
+    return '<div class="card"><div class="row between"><b>'+esc(c.type)+(c.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      (d<0?'<span class="pill red">交換時期を過ぎています</span>':d<=60?'<span class="pill orange">あと'+d+"日</span>":'<span class="pill green">あと'+d+"日</span>")+"</div>"+
+      '<div class="muted small" style="font-weight:700">'+esc(c.customer||"")+" ／ 交換 "+fmtDateY(c.date)+"（約"+age+"か月経過）<br>次回目安 "+fmtDateY(due)+"（"+esc(c.interval)+"か月ごと）"+
+      (c.memo?"<br>"+esc(c.memo):"")+'</div><button class="btn small danger" style="margin-top:8px" onclick="deleteConsumable(\''+c.id+'\')">消す</button></div>';
+  }).join("")+"</div>":'<div class="empty">消耗品の記録はまだありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 交換したら記録する</h3><div class="grid g4">'+
+  '<div><label class="f">種類</label><select id="consType">'+["バッテリー","ブレーキフルード","冷却水（クーラント）","エアコンフィルター","エアフィルター","スパークプラグ","CVT／ATフルード","タイミングベルト","ワイパーゴム","その他"].map(function(s){return "<option>"+s+"</option>"}).join("")+"</select></div>"+
+  '<div><label class="f">交換した日</label><input type="date" id="consDate" value="'+todayStr()+'"></div>'+
+  '<div><label class="f">交換の目安（か月）</label><input type="number" id="consInterval" value="36" min="1"></div>'+
+  '<div><label class="f">メモ（型番など）</label><input type="text" id="consMemo" placeholder="例：40B19L"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addConsumable()">記録する（上の選択中の車）</button></div>';
+  html+=mileageFuelHtml(v);
+  $("view-care").innerHTML=html;
+}
+function saveCareVehicle(){
+  var v=findVehicle(careVehicleId); if(!v)return;
+  snapshot();
+  v.tireSize=$("careTireSize").value.trim(); v.tread=$("careTread").value.trim();
+  v.tireYear=$("careTireYear").value.trim(); v.tireSeason=$("careTireSeason").value;
+  v.tireStorage=$("careTireStorage").value.trim(); v.color=$("careColor").value.trim();
+  v.grade=$("careGrade").value.trim(); v.area=$("careArea").value;
+  v.keyMemo=$("careKey").value.trim(); v.etcMemo=$("careEtc").value.trim();
+  save(); renderAll(); toast("タイヤ・細部メモを保存しました",true);
+}
+function addConsumable(){
+  var v=findVehicle(careVehicleId);
+  snapshot();
+  state.consumables.unshift({id:uid(),vehicleId:v?v.id:"",customer:v?v.customer:"",
+    type:$("consType").value,date:$("consDate").value||todayStr(),
+    interval:num($("consInterval").value)||12,memo:$("consMemo").value.trim()});
+  save(); renderAll(); toast("消耗品の交換を記録しました",true);
+}
+function deleteConsumable(id){
+  snapshot(); state.consumables=state.consumables.filter(function(c){return c.id!==id});
+  save(); renderAll(); toast("記録を消しました",true);
+}
+function mileageFuelHtml(v){
+  if(!v)return "";
+  var pts=state.jobs.filter(function(j){
+    return (v.plate&&j.plate===v.plate)||j.customer===v.customer;
+  }).map(function(j){return {date:j.date,km:num(j.mileage)}})
+   .filter(function(p){return p.km>0}).sort(function(a,b){return a.date<b.date?-1:1});
+  var annual=null;
+  if(pts.length>=2){
+    var first=pts[0], last=pts[pts.length-1];
+    var days=(new Date(last.date)-new Date(first.date))/86400000;
+    if(days>=30&&last.km>first.km)annual=Math.round((last.km-first.km)/days*365);
+  }
+  var bars="";
+  if(pts.length){
+    var maxKm=Math.max.apply(null,pts.map(function(p){return p.km}).concat([1]));
+    bars='<div class="bars" style="height:150px">'+pts.slice(-8).map(function(p){
+      return '<div class="bar-col"><div class="bar-v">'+p.km.toLocaleString()+'</div>'+
+      '<div class="bar" style="height:'+Math.max(5,Math.round(p.km/maxKm*95))+'px"></div>'+
+      '<div class="bar-l">'+fmtDate(p.date)+"</div></div>";
+    }).join("")+"</div>";
+  }
+  var fuels=state.fuelLogs.filter(function(f){return f.vehicleId===v.id})
+    .sort(function(a,b){return a.date<b.date?-1:1});
+  var fuelRows=fuels.map(function(f,i){
+    var eco="";
+    if(i>0&&num(f.mileage)>num(fuels[i-1].mileage)&&num(f.liters)>0)
+      eco=((num(f.mileage)-num(fuels[i-1].mileage))/num(f.liters)).toFixed(1)+" km/L";
+    return '<div class="row between" style="border-top:1px solid var(--line);padding:7px 0;font-weight:800"><span>'+
+      fmtDateY(f.date)+" ／ "+esc(f.mileage)+" km ／ "+esc(f.liters)+" L"+
+      (f.amount?" ／ "+yen(f.amount):"")+'</span><span>'+(eco?'<span class="pill green">燃費 '+eco+"</span> ":"")+
+      '<button class="btn small danger" onclick="deleteFuel(\''+f.id+'\')">消す</button></span></div>';
+  }).join("");
+  return '<h2>⛽ 走行距離・燃費（'+esc(v.customer)+" ／ "+esc(v.car||"")+'）</h2>'+
+  '<div class="grid g2"><div class="card"><h3 style="margin-top:0">📈 入庫ごとの走行距離</h3>'+
+  (pts.length?bars+'<p class="small" style="font-weight:800">年間走行距離の推定：'+
+    (annual?"<b>約 "+annual.toLocaleString()+" km／年</b>（入庫記録から計算）":"記録が2回以上たまると推定できます")+"</p>"
+    :'<p class="muted" style="font-weight:800">伝票に走行距離が入ると、ここにグラフが出ます。</p>')+"</div>"+
+  '<div class="card"><h3 style="margin-top:0">⛽ 給油メモと燃費</h3>'+
+  (fuelRows||'<p class="muted" style="font-weight:800">給油を記録すると燃費（km/L）を自動計算します。</p>')+
+  '<div class="grid g4" style="margin-top:10px">'+
+  '<div><label class="f">給油日</label><input type="date" id="fuelDate" value="'+todayStr()+'"></div>'+
+  '<div><label class="f">走行距離（km）</label><input type="number" id="fuelKm" min="0"></div>'+
+  '<div><label class="f">給油量（L）</label><input type="number" step="0.1" min="0" id="fuelLiters"></div>'+
+  '<div><label class="f">金額（円）</label><input type="number" min="0" id="fuelAmount"></div></div>'+
+  '<button class="btn primary" style="margin-top:10px" onclick="addFuel()">給油を記録する</button></div></div>';
+}
+function addFuel(){
+  var v=findVehicle(careVehicleId); if(!v)return;
+  if(!num($("fuelKm").value)||!num($("fuelLiters").value)){toast("走行距離と給油量を入れてください",false);return;}
+  snapshot();
+  state.fuelLogs.push({id:uid(),vehicleId:v.id,customer:v.customer,date:$("fuelDate").value||todayStr(),
+    mileage:num($("fuelKm").value),liters:num($("fuelLiters").value),amount:num($("fuelAmount").value)});
+  save(); renderAll(); toast("給油を記録しました",true);
+}
+function deleteFuel(id){
+  snapshot(); state.fuelLogs=state.fuelLogs.filter(function(f){return f.id!==id});
+  save(); renderAll(); toast("給油メモを消しました",true);
+}
+</script>
+<script>
+/* ================= 地区・顧客メモ ================= */
+var AREAS=["鹿児島","伊集院","串木野","川内","その他"];
+function areaOfCustomer(name){
+  var p=profileOf(name);
+  if(p.area)return p.area;
+  var v=state.vehicles.filter(function(x){return x.customer===name&&x.area})[0];
+  return v?v.area:"その他";
+}
+function areaSummary(){
+  var names={};
+  state.vehicles.forEach(function(v){names[v.customer]=1});
+  state.jobs.forEach(function(j){names[j.customer]=1});
+  return AREAS.map(function(a){
+    var custs=Object.keys(names).filter(function(n){return areaOfCustomer(n)===a});
+    var paid=state.jobs.filter(function(j){return j.paid&&areaOfCustomer(j.customer)===a})
+      .reduce(function(s,j){return s+jobTotals(j).total},0);
+    var unpaid=state.jobs.filter(function(j){return isUnpaid(j)&&areaOfCustomer(j.customer)===a})
+      .reduce(function(s,j){return s+jobTotals(j).total},0);
+    return {area:a,customers:custs.length,
+      vehicles:state.vehicles.filter(function(v){return (v.area||areaOfCustomer(v.customer))===a}).length,
+      paid:paid,unpaid:unpaid};
+  });
+}
+function areaSummaryHtml(){
+  return '<h2>🗺 地区別集計（薩摩半島中部）</h2><div class="grid g5">'+areaSummary().map(function(a){
+    return '<div class="card"><b class="big">'+esc(a.area)+'</b><div class="small" style="font-weight:800">顧客 '+a.customers+" 人 ／ 車両 "+a.vehicles+" 台<br>入金合計 "+yen(a.paid)+
+      (a.unpaid?'<br><span style="color:var(--red)">未請求 '+yen(a.unpaid)+"</span>":"")+"</div></div>";
+  }).join("")+"</div>";
+}
+var profileTarget="";
+function customerExtraHtml(){
+  var names=knownCustomers().map(function(c){return c.name});
+  if(!profileTarget||names.indexOf(profileTarget)<0)profileTarget=names[0]||"";
+  var p=profileOf(profileTarget);
+  var ranks=names.map(function(n){var r=customerRank(n);r.name=n;return r})
+    .sort(function(a,b){return b.paid-a.paid}).slice(0,10);
+  var upcoming=state.customerProfiles.filter(function(x){return x.birthday}).map(function(x){
+    var md=x.birthday.slice(-5), now=new Date();
+    var next=new Date(now.getFullYear(),parseInt(md.slice(0,2),10)-1,parseInt(md.slice(3,5),10));
+    if(next<new Date(todayStr()+"T00:00:00"))next.setFullYear(next.getFullYear()+1);
+    return {name:x.name,date:dstr(next),days:daysUntil(dstr(next))};
+  }).filter(function(x){return x.days<=60}).sort(function(a,b){return a.days-b.days});
+  return areaSummaryHtml()+
+  '<h2>🎂 顧客メモ（ランク・誕生日・年賀状）</h2>'+
+  '<div class="grid g2"><div class="card"><h3 style="margin-top:0">✏️ 顧客メモを編集</h3>'+
+  '<label class="f">お客さん</label><select onchange="profileTarget=this.value;renderCustomers()">'+
+    names.map(function(n){return '<option'+(n===profileTarget?" selected":"")+">"+esc(n)+"</option>"}).join("")+"</select>"+
+  '<div class="grid g2"><div><label class="f">地区</label><select id="pfArea">'+
+    AREAS.map(function(a){return '<option'+((p.area||areaOfCustomer(profileTarget))===a?" selected":"")+">"+a+"</option>"}).join("")+"</select></div>"+
+  '<div><label class="f">誕生日</label><input type="date" id="pfBirthday" value="'+esc(p.birthday||"")+'"></div>'+
+  '<div><label class="f">記念日メモ</label><input type="text" id="pfAnniv" value="'+esc(p.anniversary||"")+'" placeholder="例：結婚記念日 6/10"></div>'+
+  '<div><label class="f">年賀状</label><select id="pfNengajo"><option value="yes"'+(p.nengajo!==false?" selected":"")+'>送る</option><option value="no"'+(p.nengajo===false?" selected":"")+">送らない</option></select></div></div>"+
+  '<label class="f">住所（年賀状用）</label><input type="text" id="pfAddress" value="'+esc(p.address||"")+'" placeholder="例：鹿児島市〇〇町1-2-3">'+
+  '<label class="f">メモ</label><input type="text" id="pfMemo" value="'+esc(p.memo||"")+'" placeholder="例：奥様の車も一緒に見ている">'+
+  '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveProfile()">顧客メモを保存</button>'+
+  '<button class="btn" onclick="exportNengajo()">📮 年賀状リストをCSVで書き出す</button></div>'+
+  (upcoming.length?'<p class="small" style="font-weight:900">🎂 近い誕生日：'+upcoming.map(function(u){return esc(u.name)+"（"+fmtDate(u.date)+"・あと"+u.days+"日）"}).join("、")+"</p>":"")+
+  '</div><div class="card"><h3 style="margin-top:0">👑 顧客ランク・来店頻度（入金額順）</h3>'+
+  (ranks.length?ranks.map(function(r){
+    return '<div class="row between" style="border-top:1px solid var(--line);padding:7px 0;font-weight:800"><span>'+esc(r.rank)+" "+esc(r.name)+
+      ' <span class="pill blue">'+esc(areaOfCustomer(r.name))+'</span><br><span class="muted small">来店 '+r.count+"回"+(r.freq?" ／ "+r.freq:"")+(r.last?" ／ 最終 "+fmtDate(r.last):"")+
+      '</span></span><span class="money">'+yen(r.paid)+"</span></div>";
+  }).join(""):'<p class="muted" style="font-weight:800">まだデータがありません。</p>')+"</div></div>";
+}
+function saveProfile(){
+  if(!profileTarget)return;
+  snapshot();
+  var p=state.customerProfiles.filter(function(x){return x.name===profileTarget})[0];
+  if(!p){p={name:profileTarget};state.customerProfiles.push(p);}
+  p.area=$("pfArea").value; p.birthday=$("pfBirthday").value;
+  p.anniversary=$("pfAnniv").value.trim(); p.address=$("pfAddress").value.trim();
+  p.memo=$("pfMemo").value.trim(); p.nengajo=$("pfNengajo").value==="yes";
+  save(); renderAll(); toast(profileTarget+" の顧客メモを保存しました",true);
+}
+function exportNengajo(){
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var names=knownCustomers().map(function(c){return c.name});
+  var lines=[["名前","地区","住所","年賀状"].join(",")];
+  names.forEach(function(n){
+    var p=profileOf(n);
+    lines.push([n.replace(/（見本）$/,""),areaOfCustomer(n),p.address||"",p.nengajo===false?"送らない":"送る"].map(cell).join(","));
+  });
+  download("年賀状リスト-"+todayStr()+".csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  toast("年賀状リストを書き出しました",false);
+}
+var _origRenderCustomers=renderCustomers;
+renderCustomers=function(){ _origRenderCustomers(); $("view-customers").insertAdjacentHTML("beforeend",customerExtraHtml()); };
+/* ================= 故障診断・部品適合 ================= */
+var diagSearch="", fitSearch="";
+function renderDiag(){
+  var q=diagSearch.trim().toLowerCase();
+  var faults=FAULT_KNOWLEDGE.filter(function(f){return !q||(f[0]+f[1]).toLowerCase().indexOf(q)>=0});
+  var obds=OBD_CODES.filter(function(o){return !q||(o[0]+o[1]+o[2]).toLowerCase().indexOf(q)>=0});
+  var memos=state.knowledge.filter(function(k){return !q||(k.kind+k.title+k.body).toLowerCase().indexOf(q)>=0});
+  var fq=fitSearch.trim().toLowerCase();
+  var fits=state.fitments.filter(function(f){return !fq||(f.car+f.oil+f.plug+f.wiper+f.battery+f.memo).toLowerCase().indexOf(fq)>=0});
+  $("view-diag").innerHTML=
+  "<h1>🩺 故障診断メモ・部品適合</h1>"+
+  '<p class="lead">症状から原因候補と対処を検索。OBDコードの目安と、車種別の適合メモ（工場内データベース）もここに。</p>'+
+  '<input type="search" placeholder="🔍 症状・OBDコード（例：P0300）・キーワードで探す" value="'+esc(diagSearch)+
+  '" oninput="diagSearch=this.value;renderDiag()" style="font-size:18px">'+
+  '<h2>🔧 症状 → 原因候補 → 対処</h2><div class="grid g2">'+
+  (faults.length?faults.map(function(f){
+    return '<details style="margin:0"><summary>'+esc(f[0])+'</summary><p style="font-weight:600">'+esc(f[1])+"</p></details>";
+  }).join(""):'<div class="empty">該当する症状がありません。</div>')+"</div>"+
+  '<h2>💻 OBDコードメモ（目安）</h2><div class="grid g2">'+
+  (obds.length?obds.map(function(o){
+    return '<div class="card"><b class="vin">'+esc(o[0])+"</b> <b>"+esc(o[1])+'</b><p class="small" style="font-weight:700;margin:6px 0 0">'+esc(o[2])+"</p></div>";
+  }).join(""):'<div class="empty">該当するコードがありません。</div>')+"</div>"+
+  '<p class="muted small" style="font-weight:800">※コードは目安です。消去だけで返さず、再現条件と凍結フレームを伝票メモに残してください。</p>'+
+  (memos.length?'<h2>📝 工場ナレッジのメモ</h2><div class="grid g2">'+memos.map(function(k){
+    return '<div class="card"><span class="pill blue">'+esc(k.kind)+"</span> <b>"+esc(k.title)+"</b>"+
+      '<p class="small" style="font-weight:700;margin:6px 0 0">'+esc(k.body)+"</p></div>";
+  }).join("")+"</div>":"")+
+  '<h2>🧩 部品適合メモ（車種別・編集可能）</h2>'+
+  '<input type="search" placeholder="🔍 車種・部品で探す" value="'+esc(fitSearch)+
+  '" oninput="fitSearch=this.value;renderDiag()" style="font-size:17px;margin-bottom:12px">'+
+  '<div class="grid g2">'+(fits.length?fits.map(function(f){
+    return '<div class="card"><b class="big">'+esc(f.car)+(f.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      '<div class="small" style="font-weight:800;margin-top:6px">🛢 オイル：'+esc(f.oil||"—")+"<br>⚡ プラグ："+esc(f.plug||"—")+
+      "<br>🌧 ワイパー："+esc(f.wiper||"—")+"<br>🔋 バッテリー："+esc(f.battery||"—")+
+      (f.memo?"<br>📝 "+esc(f.memo):"")+'</div>'+
+      '<button class="btn small danger" style="margin-top:8px" onclick="deleteFitment(\''+f.id+'\')">消す</button></div>';
+  }).join(""):'<div class="empty">適合メモがありません。下から足せます。</div>')+"</div>"+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 適合メモを足す・書き換える</h3><div class="grid g3">'+
+  '<div><label class="f">車種・型式</label><input type="text" id="fitCar" placeholder="例：ワゴンR DBA-MH34S"></div>'+
+  '<div><label class="f">オイル量・粘度</label><input type="text" id="fitOil" placeholder="例：2.9L／5W-30"></div>'+
+  '<div><label class="f">プラグ</label><input type="text" id="fitPlug" placeholder="型番"></div>'+
+  '<div><label class="f">ワイパーサイズ</label><input type="text" id="fitWiper" placeholder="例：運転席 450／助手席 400"></div>'+
+  '<div><label class="f">バッテリー</label><input type="text" id="fitBattery" placeholder="例：40B19L"></div>'+
+  '<div><label class="f">メモ</label><input type="text" id="fitMemo" placeholder="注意点など"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addFitment()">適合メモを足す</button>'+
+  '<p class="muted small" style="font-weight:800">※適合は年式・型式で変わります。発注前に必ず実車・部品表で確認してください。</p></div>';
+}
+function addFitment(){
+  var car=$("fitCar").value.trim(); if(!car){toast("車種・型式を入れてください",false);return;}
+  snapshot();
+  state.fitments=state.fitments.filter(function(f){return f.car!==car});
+  state.fitments.unshift({id:uid(),car:car,oil:$("fitOil").value.trim(),plug:$("fitPlug").value.trim(),
+    wiper:$("fitWiper").value.trim(),battery:$("fitBattery").value.trim(),memo:$("fitMemo").value.trim()});
+  save(); renderAll(); toast("適合メモを保存しました",true);
+}
+function deleteFitment(id){
+  snapshot(); state.fitments=state.fitments.filter(function(f){return f.id!==id});
+  save(); renderAll(); toast("適合メモを消しました",true);
+}
+/* ================= 経営メモ（経費・月締め・口コミ） ================= */
+var closingMonth=todayStr().slice(0,7);
+function renderBiz(){
+  var ym=todayStr().slice(0,7);
+  var monthExp=state.expenses.filter(function(e){return (e.date||"").slice(0,7)===ym});
+  var expSum=monthExp.reduce(function(a,e){return a+num(e.amount)},0);
+  var byCat={};
+  state.expenses.forEach(function(e){var k=(e.date||"").slice(0,7);if(!byCat[k])byCat[k]={};byCat[k][e.cat]=(byCat[k][e.cat]||0)+num(e.amount);});
+  var months=Object.keys(byCat).sort().reverse().slice(0,6);
+  var closingJobs=state.jobs.filter(function(j){return j.date.slice(0,7)===closingMonth&&(j.status==="完了"||j.status==="納車済み")});
+  var byCust={};
+  closingJobs.forEach(function(j){
+    if(!byCust[j.customer])byCust[j.customer]={jobs:[],total:0,unpaid:0};
+    byCust[j.customer].jobs.push(j); byCust[j.customer].total+=jobTotals(j).total;
+    if(!j.paid)byCust[j.customer].unpaid+=jobTotals(j).total;
+  });
+  var avgRating=state.reviews.length?(state.reviews.reduce(function(a,r){return a+num(r.rating)},0)/state.reviews.length).toFixed(1):"—";
+  $("view-biz").innerHTML=
+  "<h1>📒 経営メモ</h1>"+
+  '<p class="lead">経費・月締め請求・口コミと紹介の記録。確定申告の補助メモとしてCSVも書き出せます。</p>'+
+  '<div class="comment">💬 ひとこと：今月の経費は '+yen(expSum)+"（"+monthExp.length+"件）。仕入れと光熱費を分けて残すと、月末の見通しが立ちます。</div>"+
+  '<h2>🧾 経費メモ</h2><div class="grid g2"><div class="card"><h3 style="margin-top:0">➕ 経費を記録</h3><div class="grid g2">'+
+  '<div><label class="f">日付</label><input type="date" id="expDate" value="'+todayStr()+'"></div>'+
+  '<div><label class="f">区分</label><select id="expCat">'+["仕入れ","光熱費","工具・設備","家賃・地代","燃料費","通信費","外注費","その他"].map(function(c){return "<option>"+c+"</option>"}).join("")+"</select></div>"+
+  '<div><label class="f">金額（円）</label><input type="number" id="expAmount" min="0"></div>'+
+  '<div><label class="f">支払先</label><input type="text" id="expSupplier" placeholder="例：〇〇部品商会"></div></div>'+
+  '<label class="f">メモ</label><input type="text" id="expMemo" placeholder="例：部品仕入れ">'+
+  '<div class="row" style="margin-top:12px"><button class="btn primary" onclick="addExpense()">経費を記録</button>'+
+  '<button class="btn" onclick="exportExpenses()">📊 確定申告用CSVを書き出す</button></div>'+
+  '<p class="muted small" style="font-weight:800">※申告の補助メモです。最終確認は税理士・税務署の案内でお願いします。</p></div>'+
+  '<div class="card"><h3 style="margin-top:0">📅 月別・区分別集計</h3>'+
+  (months.length?months.map(function(m){
+    var cats=Object.keys(byCat[m]).map(function(c){return c+" "+yen(byCat[m][c])}).join(" ／ ");
+    var total=Object.keys(byCat[m]).reduce(function(a,c){return a+byCat[m][c]},0);
+    return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+m.replace("-","年")+'月 合計 '+yen(total)+'</b><div class="muted small" style="font-weight:700">'+esc(cats)+"</div></div>";
+  }).join(""):'<p class="muted" style="font-weight:800">まだ経費がありません。</p>')+
+  (state.expenses.length?'<details><summary>最近の経費を見る</summary>'+state.expenses.slice(0,10).map(function(e){
+    return '<div class="row between" style="border-top:1px solid var(--line);padding:6px 0;font-weight:800"><span>'+fmtDate(e.date)+" "+esc(e.cat)+" "+esc(e.memo||"")+(e.sample?' <span class="sample-tag">見本</span>':"")+
+      '</span><span>'+yen(e.amount)+' <button class="btn small danger" onclick="deleteExpense(\''+e.id+'\')">消す</button></span></div>';
+  }).join("")+"</details>":"")+"</div></div>"+
+  '<h2>🗓 請求書の月締め一括発行（取引先別）</h2>'+
+  '<div class="card"><div class="row"><label style="font-weight:900">対象月</label>'+
+  '<input type="month" value="'+esc(closingMonth)+'" onchange="closingMonth=this.value;renderBiz()" style="width:210px">'+
+  '<button class="btn orange" onclick="printClosing()">🖨 取引先別に一括印刷</button></div>'+
+  (Object.keys(byCust).length?Object.keys(byCust).map(function(name){
+    var c=byCust[name];
+    return '<div class="row between" style="border-top:1px solid var(--line);padding:8px 0;font-weight:800"><span>'+esc(name)+
+      ' <span class="muted">'+c.jobs.length+"件</span>"+(c.unpaid?' <span class="pill red">未入金 '+yen(c.unpaid)+"</span>":' <span class="pill green">入金済み</span>')+
+      '</span><span class="money">'+yen(c.total)+"</span></div>";
+  }).join(""):'<p class="muted" style="font-weight:800">この月に完了・納車済みの伝票はありません。</p>')+"</div>"+
+  '<h2>⭐ 顧客アンケート・口コミ・紹介記録</h2>'+
+  '<div class="grid g2"><div class="card"><h3 style="margin-top:0">➕ 口コミを記録（平均 '+avgRating+'）</h3><div class="grid g2">'+
+  '<div><label class="f">お客さん</label><input type="text" id="revCustomer" placeholder="例：山田さん"></div>'+
+  '<div><label class="f">評価（5段階）</label><select id="revRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>'+
+  '<div><label class="f">紹介してくれた人</label><input type="text" id="revFrom" placeholder="空でもOK"></div>'+
+  '<div><label class="f">日付</label><input type="date" id="revDate" value="'+todayStr()+'"></div></div>'+
+  '<label class="f">コメント</label><input type="text" id="revComment" placeholder="例：説明が分かりやすかった">'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addReview()">記録する</button></div>'+
+  '<div class="card"><h3 style="margin-top:0">💬 最近の口コミ・紹介</h3>'+
+  (state.reviews.length?state.reviews.slice(0,8).map(function(r){
+    return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+"⭐".repeat(Math.max(1,Math.min(5,num(r.rating))))+" "+esc(r.customer)+"</b>"+
+      (r.sample?' <span class="sample-tag">見本</span>':"")+
+      '<div class="small" style="font-weight:700">'+esc(r.comment||"")+(r.referredBy?"<br>🤝 紹介："+esc(r.referredBy):"")+
+      '<br><span class="muted">'+fmtDateY(r.date)+'</span> <button class="btn small danger" onclick="deleteReview(\''+r.id+'\')">消す</button></div></div>';
+  }).join(""):'<p class="muted" style="font-weight:800">まだ口コミがありません。</p>')+"</div></div>"+
+  areaSummaryHtml();
+}
+function addExpense(){
+  if(!num($("expAmount").value)){toast("金額を入れてください",false);return;}
+  snapshot();
+  state.expenses.unshift({id:uid(),date:$("expDate").value||todayStr(),cat:$("expCat").value,
+    amount:num($("expAmount").value),supplier:$("expSupplier").value.trim(),memo:$("expMemo").value.trim()});
+  save(); renderAll(); toast("経費を記録しました",true);
+}
+function deleteExpense(id){
+  snapshot(); state.expenses=state.expenses.filter(function(e){return e.id!==id});
+  save(); renderAll(); toast("経費を消しました",true);
+}
+function exportExpenses(){
+  function cell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}
+  var lines=[["日付","区分","金額","支払先","メモ"].join(",")];
+  state.expenses.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(e){
+    lines.push([e.date,e.cat,e.amount,e.supplier||"",e.memo||""].map(cell).join(","));
+  });
+  download("経費メモ-"+todayStr()+".csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  toast("経費CSVを書き出しました",false);
+}
+function printClosing(){
+  var jobs=state.jobs.filter(function(j){return j.date.slice(0,7)===closingMonth&&(j.status==="完了"||j.status==="納車済み")});
+  var byCust={};
+  jobs.forEach(function(j){if(!byCust[j.customer])byCust[j.customer]=[];byCust[j.customer].push(j);});
+  var names=Object.keys(byCust);
+  if(!names.length){toast("この月の請求対象がありません",false);return;}
+  $("printPaper").innerHTML=names.map(function(name,i){
+    var list=byCust[name];
+    var total=list.reduce(function(a,j){return a+jobTotals(j).total},0);
+    return '<div class="'+(i?"page-break":"")+'"><h2>請 求 書</h2>'+
+      '<p><b style="font-size:20px">'+esc(name.replace(/（見本）$/,""))+" 様</b><br>"+
+      closingMonth.replace("-","年")+"月分　発行日："+fmtDateY(todayStr())+"<br><b>"+esc(state.settings.shop)+"</b>"+
+      (state.settings.shopTel?"　TEL "+esc(state.settings.shopTel):"")+"</p>"+
+      '<div style="text-align:center;margin:10px 0"><span class="grand-line">合計金額 '+yen(total)+"（税込み）</span></div>"+
+      "<table><tr><th>日付</th><th>車両</th><th>作業内容</th><th class='r'>金額</th></tr>"+
+      list.map(function(j){return "<tr><td>"+fmtDate(j.date)+"</td><td>"+esc(j.car||"")+" "+esc(j.plate||"")+
+        "</td><td>"+esc((j.menus||[]).join("・"))+"</td><td class='r'>"+yen(jobTotals(j).total)+"</td></tr>"}).join("")+
+      "</table><p>ありがとうございました。</p></div>";
+  }).join("");
+  $("printOverlay").classList.add("on");
+}
+function addReview(){
+  var name=$("revCustomer").value.trim(); if(!name){toast("お客さんの名前を入れてください",false);return;}
+  snapshot();
+  state.reviews.unshift({id:uid(),date:$("revDate").value||todayStr(),customer:name,
+    rating:num($("revRating").value),comment:$("revComment").value.trim(),referredBy:$("revFrom").value.trim()});
+  save(); renderAll(); toast("口コミを記録しました",true);
+}
+function deleteReview(id){
+  snapshot(); state.reviews=state.reviews.filter(function(r){return r.id!==id});
+  save(); renderAll(); toast("口コミを消しました",true);
+}
+</script>
+<script>
+/* ================= 保険・事故・中古車 ================= */
+var ACCIDENT_CHECKS=["お客さんの安全・けがの確認","警察への連絡（事故証明）","保険会社へ事故受付の連絡","相手方の名前・連絡先・保険会社を聞く","現場と車両の写真を撮る","代車の要否を確認","修理見積の作成と保険会社への提出","修理開始の承認（協定）を確認"];
+var accidentMarks={};
+function renderInsurance(){
+  var insurers=state.insurers;
+  $("view-insurance").innerHTML=
+  "<h1>🛡 保険・事故対応・中古車メモ</h1>"+
+  '<p class="lead">事故のとき慌てないための連絡先とチェックリスト、中古車の査定メモをここに。</p>'+
+  '<h2>☎️ 保険会社の連絡先</h2><div class="grid g3">'+
+  (insurers.length?insurers.map(function(x){
+    return '<div class="card"><b class="big">'+esc(x.name)+(x.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      (x.tel?'<div class="big">☎ '+esc(x.tel)+"</div>":"")+
+      (x.memo?'<div class="muted small" style="font-weight:700">'+esc(x.memo)+"</div>":"")+
+      '<button class="btn small danger" style="margin-top:8px" onclick="deleteInsurer(\''+x.id+'\')">消す</button></div>';
+  }).join(""):'<div class="empty">保険会社の連絡先が未登録です。</div>')+"</div>"+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 保険会社を登録</h3><div class="grid g3">'+
+  '<div><label class="f">会社名・窓口</label><input type="text" id="insName" placeholder="例：〇〇損保 事故受付"></div>'+
+  '<div><label class="f">電話番号</label><input type="tel" id="insTel" placeholder="0120-…"></div>'+
+  '<div><label class="f">メモ</label><input type="text" id="insMemo" placeholder="例：担当 〇〇さん"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addInsurer()">登録する</button></div>'+
+  '<h2>🚨 事故受付チェックリスト</h2><div class="card">'+
+  ACCIDENT_CHECKS.map(function(c,i){
+    var on=!!accidentMarks[i];
+    return '<div class="row between" style="border-top:1px solid var(--line);padding:8px 0"><span style="font-weight:900'+(on?";text-decoration:line-through;color:var(--sub)":"")+'">'+(i+1)+". "+esc(c)+"</span>"+
+      '<button class="btn small '+(on?"green":"")+'" onclick="accidentMarks['+i+']=!accidentMarks['+i+'];renderInsurance()">'+(on?"✅ 済み":"済みにする")+"</button></div>";
+  }).join("")+
+  '<div class="row" style="margin-top:12px"><button class="btn" onclick="accidentMarks={};renderInsurance()">チェックを全部外す</button>'+
+  '<button class="btn orange" onclick="printAccidentSheet()">🖨 事故受付シートを印刷</button></div></div>'+
+  '<h2>🚙 中古車・買取査定メモ</h2>'+
+  (state.appraisals.length?'<div class="grid g2">'+state.appraisals.map(function(a){
+    return '<div class="card"><b class="big">'+esc(a.car)+(a.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      '<div class="small" style="font-weight:800">'+esc(a.customer||"")+" ／ "+esc(a.year||"")+"年式 ／ "+esc(a.mileage||"")+" km<br>"+
+      "状態："+esc(a.condition||"")+"<br>希望・査定額："+(a.price?yen(a.price):"—")+
+      (a.memo?"<br>📝 "+esc(a.memo):"")+'</div><button class="btn small danger" style="margin-top:8px" onclick="deleteAppraisal(\''+a.id+'\')">消す</button></div>';
+  }).join("")+"</div>":'<div class="empty">査定メモはまだありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 査定メモを足す（車両状態チェック付き）</h3><div class="grid g4">'+
+  '<div><label class="f">車名</label><input type="text" id="apCar" placeholder="例：ワゴンR"></div>'+
+  '<div><label class="f">お客さん</label><input type="text" id="apCustomer"></div>'+
+  '<div><label class="f">年式</label><input type="number" id="apYear" placeholder="例：2018"></div>'+
+  '<div><label class="f">走行距離（km）</label><input type="number" id="apMileage"></div>'+
+  '<div><label class="f">希望・査定額（円）</label><input type="number" id="apPrice"></div>'+
+  '<div><label class="f">外装</label><select id="apExt"><option>○ 良好</option><option>△ 小傷あり</option><option>× へこみ・錆あり</option></select></div>'+
+  '<div><label class="f">内装</label><select id="apInt"><option>○ きれい</option><option>△ 使用感あり</option><option>× 汚れ・破れあり</option></select></div>'+
+  '<div><label class="f">機関・足回り</label><select id="apMech"><option>○ 異常なし</option><option>△ 要点検</option><option>× 修理必要</option></select></div></div>'+
+  '<label class="f">メモ（修復歴・車検残りなど）</label><input type="text" id="apMemo">'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addAppraisal()">査定メモを足す</button></div>';
+}
+function addInsurer(){
+  var name=$("insName").value.trim(); if(!name){toast("会社名を入れてください",false);return;}
+  snapshot();
+  state.insurers.push({id:uid(),name:name,tel:$("insTel").value.trim(),memo:$("insMemo").value.trim()});
+  save(); renderAll(); toast("保険会社を登録しました",true);
+}
+function deleteInsurer(id){
+  snapshot(); state.insurers=state.insurers.filter(function(x){return x.id!==id});
+  save(); renderAll(); toast("連絡先を消しました",true);
+}
+function printAccidentSheet(){
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.15em'>事故受付シート</h2>"+
+    "<p>"+fmtDateY(todayStr())+"　"+esc(state.settings.shop)+"</p>"+
+    "<table><tr><th style='width:40%'>項目</th><th>記入欄</th></tr>"+
+    ["お客さん・電話","車両・ナンバー","事故の日時・場所","相手方・連絡先","相手方の保険会社","けがの有無","警察への届出","保険会社への連絡","代車の要否","メモ"].map(function(x){
+      return "<tr><td>"+x+"</td><td style='height:42px'></td></tr>";
+    }).join("")+"</table><h3>確認チェック</h3>"+
+    ACCIDENT_CHECKS.map(function(c){return "<p>☐ "+esc(c)+"</p>"}).join("");
+  $("printOverlay").classList.add("on");
+}
+function addAppraisal(){
+  var car=$("apCar").value.trim(); if(!car){toast("車名を入れてください",false);return;}
+  snapshot();
+  state.appraisals.unshift({id:uid(),date:todayStr(),car:car,customer:$("apCustomer").value.trim(),
+    year:$("apYear").value,mileage:$("apMileage").value,price:num($("apPrice").value),
+    condition:"外装 "+$("apExt").value+" ／ 内装 "+$("apInt").value+" ／ 機関 "+$("apMech").value,
+    memo:$("apMemo").value.trim()});
+  save(); renderAll(); toast("査定メモを足しました",true);
+}
+function deleteAppraisal(id){
+  snapshot(); state.appraisals=state.appraisals.filter(function(a){return a.id!==id});
+  save(); renderAll(); toast("査定メモを消しました",true);
+}
+/* ================= 工場管理（工具・資格・廃棄物・日誌） ================= */
+function duePill(dateStr){
+  var d=daysUntil(dateStr);
+  if(d===null)return '<span class="pill gray">期限 未登録</span>';
+  if(d<0)return '<span class="pill red">期限切れ '+(-d)+"日</span>";
+  if(d<=30)return '<span class="pill orange">あと'+d+"日</span>";
+  return '<span class="pill green">あと'+d+"日</span>";
+}
+function renderShop(){
+  var eq=state.equipment.slice().sort(function(a,b){return (a.next||"9999")<(b.next||"9999")?-1:1});
+  var warn=eq.filter(function(e){var d=daysUntil(e.next);return d!==null&&d<=30}).length+
+    state.qualifications.filter(function(q){var d=daysUntil(q.expiry);return d!==null&&d<=60}).length;
+  $("view-shop").innerHTML=
+  "<h1>🏭 工場管理</h1>"+
+  '<p class="lead">工具・設備の点検、資格・講習の期限、廃油等の回収記録、工場の日誌をまとめます。</p>'+
+  '<div class="comment">💬 ひとこと：'+(warn?"期限が近いものが "+warn+" 件あります。点検・講習の予約を早めに。":"期限の近いものはありません。")+"</div>"+
+  '<h2>🔧 工具・設備管理</h2><div class="grid g3">'+
+  (eq.length?eq.map(function(e){
+    return '<div class="card"><div class="row between"><b>'+esc(e.name)+(e.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+duePill(e.next)+"</div>"+
+      '<div class="muted small" style="font-weight:700">前回 '+(e.last?fmtDateY(e.last):"—")+" ／ 次回 "+(e.next?fmtDateY(e.next):"—")+
+      (e.memo?"<br>"+esc(e.memo):"")+'</div><div class="row" style="margin-top:8px">'+
+      '<button class="btn small green" onclick="doneEquipment(\''+e.id+'\')">✅ 点検・校正した</button>'+
+      '<button class="btn small danger" onclick="deleteEquipment(\''+e.id+'\')">消す</button></div></div>';
+  }).join(""):'<div class="empty">設備が未登録です。</div>')+"</div>"+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 工具・設備を登録</h3><div class="grid g4">'+
+  '<div><label class="f">名前</label><input type="text" id="eqName" placeholder="例：リフト／トルクレンチ／診断機"></div>'+
+  '<div><label class="f">前回の点検・校正</label><input type="date" id="eqLast"></div>'+
+  '<div><label class="f">次回の期限</label><input type="date" id="eqNext"></div>'+
+  '<div><label class="f">メモ</label><input type="text" id="eqMemo" placeholder="例：年1回点検"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addEquipment()">登録する</button></div>'+
+  '<h2>🎓 資格・講習管理</h2><div class="grid g3">'+
+  (state.qualifications.length?state.qualifications.map(function(q){
+    return '<div class="card"><div class="row between"><b>'+esc(q.name)+(q.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+duePill(q.expiry)+"</div>"+
+      '<div class="muted small" style="font-weight:700">'+esc(q.person||"")+(q.expiry?" ／ 期限 "+fmtDateY(q.expiry):"")+
+      (q.memo?"<br>"+esc(q.memo):"")+'</div><button class="btn small danger" style="margin-top:8px" onclick="deleteQualification(\''+q.id+'\')">消す</button></div>';
+  }).join(""):'<div class="empty">資格が未登録です。</div>')+"</div>"+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 資格・講習を登録</h3><div class="grid g4">'+
+  '<div><label class="f">名前（人）</label><input type="text" id="qlPerson"></div>'+
+  '<div><label class="f">資格・講習名</label><input type="text" id="qlName" placeholder="例：整備士2級／検査員講習"></div>'+
+  '<div><label class="f">期限・受講期限</label><input type="date" id="qlExpiry"></div>'+
+  '<div><label class="f">メモ</label><input type="text" id="qlMemo"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addQualification()">登録する</button></div>'+
+  '<h2>♻️ 廃油・廃タイヤ・廃バッテリー回収記録</h2>'+
+  (state.wasteLogs.length?'<div class="grid g3">'+state.wasteLogs.slice(0,9).map(function(w){
+    return '<div class="card"><b>'+esc(w.type)+(w.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      '<div class="muted small" style="font-weight:700">'+fmtDateY(w.date)+" ／ "+esc(w.qty||"")+"<br>回収："+esc(w.collector||"—")+
+      '</div><button class="btn small danger" style="margin-top:8px" onclick="deleteWaste(\''+w.id+'\')">消す</button></div>';
+  }).join("")+"</div>":'<div class="empty">回収記録はまだありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 回収を記録</h3><div class="grid g4">'+
+  '<div><label class="f">種類</label><select id="wsType"><option>廃油</option><option>廃タイヤ</option><option>廃バッテリー</option><option>その他</option></select></div>'+
+  '<div><label class="f">日付</label><input type="date" id="wsDate" value="'+todayStr()+'"></div>'+
+  '<div><label class="f">量</label><input type="text" id="wsQty" placeholder="例：ドラム缶1本／12本"></div>'+
+  '<div><label class="f">回収業者</label><input type="text" id="wsCollector"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addWaste()">記録する</button></div>'+
+  '<h2>📔 工場の日誌・引き継ぎ</h2>'+
+  '<div class="card"><label class="f">今日の出来事</label><textarea id="diaryText" placeholder="例：部品商から納期遅れの連絡。明日午前着に変更"></textarea>'+
+  '<label class="f">明への引き継ぎ</label><textarea id="diaryHandover" placeholder="例：佐藤さんの車検入庫、代車を洗車しておく"></textarea>'+
+  '<div class="row" style="margin-top:10px">'+voiceBtn("diaryText")+
+  '<button class="btn primary" onclick="addDiary()">日誌を保存</button>'+
+  '<button class="btn orange" onclick="printEmergencyCard()">🚨 緊急連絡先カードを印刷</button>'+
+  '<button class="btn" onclick="printFaq()">🖨 顧客説明FAQを印刷</button></div></div>'+
+  (state.diary.length?'<div class="grid g2" style="margin-top:12px">'+state.diary.slice(0,8).map(function(d){
+    return '<div class="card"><b>'+fmtDateY(d.date)+"</b>"+(d.sample?' <span class="sample-tag">見本</span>':"")+
+      '<p class="small" style="font-weight:700;margin:6px 0">'+esc(d.text||"")+"</p>"+
+      (d.handover?'<p class="small" style="font-weight:800;margin:0">➡ 引き継ぎ：'+esc(d.handover)+"</p>":"")+
+      '<button class="btn small danger" style="margin-top:8px" onclick="deleteDiary(\''+d.id+'\')">消す</button></div>';
+  }).join("")+"</div>":"");
+}
+function addEquipment(){
+  var name=$("eqName").value.trim(); if(!name){toast("名前を入れてください",false);return;}
+  snapshot();
+  state.equipment.push({id:uid(),name:name,last:$("eqLast").value,next:$("eqNext").value,memo:$("eqMemo").value.trim()});
+  save(); renderAll(); toast("設備を登録しました",true);
+}
+function doneEquipment(id){
+  var e=state.equipment.filter(function(x){return x.id===id})[0]; if(!e)return;
+  snapshot(); e.last=todayStr(); e.next=addMonths(todayStr(),12);
+  save(); renderAll(); toast(e.name+" の点検を記録しました（次回は1年後に設定）",true);
+}
+function deleteEquipment(id){snapshot();state.equipment=state.equipment.filter(function(x){return x.id!==id});save();renderAll();toast("消しました",true);}
+function addQualification(){
+  var name=$("qlName").value.trim(); if(!name){toast("資格・講習名を入れてください",false);return;}
+  snapshot();
+  state.qualifications.push({id:uid(),person:$("qlPerson").value.trim(),name:name,expiry:$("qlExpiry").value,memo:$("qlMemo").value.trim()});
+  save(); renderAll(); toast("資格を登録しました",true);
+}
+function deleteQualification(id){snapshot();state.qualifications=state.qualifications.filter(function(x){return x.id!==id});save();renderAll();toast("消しました",true);}
+function addWaste(){
+  snapshot();
+  state.wasteLogs.unshift({id:uid(),date:$("wsDate").value||todayStr(),type:$("wsType").value,
+    qty:$("wsQty").value.trim(),collector:$("wsCollector").value.trim()});
+  save(); renderAll(); toast("回収を記録しました",true);
+}
+function deleteWaste(id){snapshot();state.wasteLogs=state.wasteLogs.filter(function(x){return x.id!==id});save();renderAll();toast("消しました",true);}
+function addDiary(){
+  var text=$("diaryText").value.trim(), hand=$("diaryHandover").value.trim();
+  if(!text&&!hand){toast("出来事か引き継ぎを入れてください",false);return;}
+  snapshot();
+  state.diary.unshift({id:uid(),date:todayStr(),text:text,handover:hand});
+  save(); renderAll(); toast("日誌を保存しました",true);
+}
+function deleteDiary(id){snapshot();state.diary=state.diary.filter(function(x){return x.id!==id});save();renderAll();toast("消しました",true);}
+function printEmergencyCard(){
+  var cats=["レッカー・保険","車検・登録","ディーラー"];
+  var list=(state.contacts||[]).filter(function(c){return cats.indexOf(c.cat)>=0});
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.1em'>緊急連絡先カード</h2>"+
+    "<p><b>"+esc(state.settings.shop)+"</b>"+(state.settings.shopTel?"　TEL "+esc(state.settings.shopTel):"")+
+    (state.settings.shopAddr?"<br>"+esc(state.settings.shopAddr):"")+"</p>"+
+    (state.insurers.length?"<h3>保険会社</h3><table><tr><th>会社・窓口</th><th>電話</th></tr>"+
+      state.insurers.map(function(x){return "<tr><td>"+esc(x.name.replace(/^（見本）/,""))+"</td><td>"+esc(x.tel||"")+"</td></tr>"}).join("")+"</table>":"")+
+    cats.map(function(cat){
+      var rows=list.filter(function(c){return c.cat===cat});
+      if(!rows.length)return "";
+      return "<h3>"+esc(cat)+"</h3><table><tr><th>名前</th><th>電話</th><th>何の時に</th></tr>"+
+        rows.map(function(c){return "<tr><td>"+esc(c.name)+"</td><td>"+esc(c.tel||"要確認")+"</td><td>"+esc(c.when||"")+"</td></tr>"}).join("")+"</table>";
+    }).join("")+
+    "<p>事故のときは、まず安全確保と警察・保険会社への連絡を。</p>";
+  $("printOverlay").classList.add("on");
+}
+function printFaq(){
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.1em'>よくある質問</h2>"+
+    "<p>"+esc(state.settings.shop)+"</p>"+
+    FAQ_LIST.map(function(f){return "<h3>Q. "+esc(f[0])+"</h3><p>A. "+esc(f[1])+"</p>"}).join("");
+  $("printOverlay").classList.add("on");
+}
+var _origRenderHelp=renderHelp;
+renderHelp=function(){
+  _origRenderHelp();
+  $("view-help").insertAdjacentHTML("beforeend",
+    '<h2>💬 お客さんへの説明FAQ</h2><div class="grid g2">'+
+    FAQ_LIST.map(function(f){return '<details style="margin:0"><summary>'+esc(f[0])+'</summary><p style="font-weight:600">'+esc(f[1])+"</p></details>"}).join("")+
+    '</div><div class="row" style="margin-top:10px"><button class="btn" onclick="printFaq()">🖨 FAQを印刷してお渡し用に</button></div>'+
+    '<h2>⌨️ ショートカットキー（PC）</h2><div class="card"><p style="font-weight:800;margin:0">'+
+    '<kbd>Ctrl</kbd>+<kbd>K</kbd> 全体検索 ／ <kbd>/</kbd> 全体検索 ／ <kbd>N</kbd> 車が来た（受付） ／ '+
+    '<kbd>H</kbd> 今日の仕事 ／ <kbd>B</kbd> 作業ボード ／ <kbd>J</kbd> 伝票 ／ <kbd>C</kbd> 顧客・車 ／ '+
+    '<kbd>I</kbd> 車検・定期 ／ <kbd>R</kbd> リコール ／ <kbd>P</kbd> 部品・在庫 ／ <kbd>?</kbd> 使い方</p>'+
+    '<p class="muted small" style="font-weight:700">入力欄に文字を打っている間は効きません。</p></div>');
+};
+</script>
+<script>
+/* ================= 見積追加：値引き・分割・カード・洗車 ================= */
+function discountHtml(){
+  var j=billingJob();
+  if(!j)return '<div class="empty">先に「お会計」で伝票を選んでください。</div>';
+  var tot=jobTotals(j);
+  return '<p class="muted" style="font-weight:700">対象：<b>'+esc(j.customer)+" ／ "+esc((j.menus||[]).join("・"))+
+    "</b>　現在の合計 <b>"+yen(tot.total)+"</b>（税込み）</p>"+
+  '<div class="grid g3"><div class="card"><h3 style="margin-top:0">🏷 見積比較・値引き計算</h3>'+
+  '<label class="f">値引き率（％）</label><input type="number" id="discRate" value="5" min="0" max="100">'+
+  '<label class="f">または値引き額（円・税別）</label><input type="number" id="discAmount" min="0" placeholder="空なら率で計算">'+
+  '<div id="discOut" class="small" style="font-weight:900;margin-top:10px"></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn" onclick="calcDiscount()">計算する</button>'+
+  '<button class="btn primary" onclick="applyDiscount()">値引き行をお会計に入れる</button></div></div>'+
+  '<div class="card"><h3 style="margin-top:0">💳 分割払いメモ</h3>'+
+  '<label class="f">頭金（円）</label><input type="number" id="instDown" value="0" min="0">'+
+  '<label class="f">回数</label><select id="instMonths"><option>3</option><option>6</option><option selected>12</option><option>24</option><option>36</option></select>'+
+  '<div id="instOut" class="small" style="font-weight:900;margin-top:10px"></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn" onclick="calcInstallment()">計算する</button>'+
+  '<button class="btn primary" onclick="savePayMemo()">伝票にメモ保存</button></div>'+
+  '<p class="muted small" style="font-weight:800">※金利・手数料は含みません。条件は信販会社の案内で確認してください。</p></div>'+
+  '<div class="card"><h3 style="margin-top:0">💳 カード手数料メモ</h3>'+
+  '<label class="f">手数料率（％）</label><input type="number" step="0.1" id="cardRate" value="'+esc(state.settings.cardFeeRate)+'" min="0">'+
+  '<div class="small" style="font-weight:900;margin-top:10px">手数料の目安：'+yen(tot.total*num(state.settings.cardFeeRate)/100)+
+  "<br>手取りの目安："+yen(tot.total-tot.total*num(state.settings.cardFeeRate)/100)+"</div>"+
+  '<button class="btn" style="margin-top:10px" onclick="saveCardRate()">手数料率を保存</button>'+
+  (j.payMemo?'<p class="small" style="font-weight:900">📝 支払いメモ：'+esc(j.payMemo)+"</p>":"")+"</div></div>";
+}
+function discountValue(){
+  var j=billingJob(); if(!j)return 0;
+  var amt=num($("discAmount").value);
+  if(amt>0)return amt;
+  var sub=jobTotals(j).sub;
+  return Math.round(sub*num($("discRate").value)/100);
+}
+function calcDiscount(){
+  var j=billingJob(); if(!j)return;
+  var d=discountValue(), tot=jobTotals(j);
+  var taxRate=(state.settings.taxRate||10)/100;
+  var after=Math.round(tot.total-d*(1+taxRate));
+  $("discOut").innerHTML="値引き（税別）"+yen(d)+"<br>値引き後の合計（目安）<b>"+yen(after)+"</b>";
+}
+function applyDiscount(){
+  var j=billingJob(); if(!j)return;
+  var d=discountValue();
+  if(d<=0){toast("値引き額が0円です",false);return;}
+  snapshot();
+  j.items.push({name:"値引き",kind:"工賃",qty:1,price:-d,cost:0});
+  save(); renderAll(); go("billing"); toast("値引き "+yen(d)+" を入れました",true);
+}
+function installmentText(){
+  var j=billingJob(); if(!j)return "";
+  var tot=jobTotals(j).total, down=num($("instDown").value), months=num($("instMonths").value)||12;
+  var rest=Math.max(0,tot-down), monthly=Math.ceil(rest/months);
+  return "分割メモ：合計 "+yen(tot)+"／頭金 "+yen(down)+"／残り "+yen(rest)+"を"+months+"回（月々約 "+yen(monthly)+"・金利別）";
+}
+function calcInstallment(){ $("instOut").textContent=installmentText(); }
+function savePayMemo(){
+  var j=billingJob(); if(!j)return;
+  snapshot(); j.payMemo=installmentText();
+  save(); renderAll(); estTab="discount"; renderEstimate(); go("estimate");
+  toast("支払いメモを伝票に保存しました",true);
+}
+function saveCardRate(){
+  snapshot(); state.settings.cardFeeRate=num($("cardRate").value);
+  save(); renderAll(); estTab="discount"; renderEstimate(); go("estimate");
+  toast("カード手数料率を保存しました",true);
+}
+function washHtml(){
+  var soon=state.vehicles.filter(function(v){
+    var d1=daysUntil(v.oilDue), d2=daysUntil(v.inspection);
+    return (d1!==null&&d1<=30)||(d2!==null&&d2<=60);
+  }).slice(0,6);
+  return '<p class="muted" style="font-weight:700">洗車・コーティングのメニュー表。押すとお会計の伝票に足されます。降灰の多い鹿児島では、洗車＋フィルター点検の案内が喜ばれます。</p>'+
+  '<div class="preset-grid">'+WASH_MENU.map(function(m,i){
+    return '<button class="preset" onclick="addWashItem('+i+')">'+esc(m[0])+'<br><span class="p">'+yen(m[1])+"</span></button>";
+  }).join("")+"</div>"+
+  '<h2>📞 定期案内の声かけ候補（オイル・車検が近い人）</h2>'+
+  (soon.length?'<div class="grid g3">'+soon.map(function(v){
+    return '<div class="card"><b>'+esc(v.customer)+'</b> <span class="muted">'+esc(v.car||"")+"</span>"+
+      '<div class="small" style="font-weight:800">'+(v.oilDue?"オイル目安 "+fmtDate(v.oilDue)+" ":"")+(v.inspection?"車検 "+fmtDate(v.inspection):"")+
+      "<br>💬「ついでに洗車とフィルター点検はいかがですか」</div></div>";
+  }).join("")+"</div>":'<div class="empty">声かけ候補はいません。</div>');
+}
+function addWashItem(i){
+  var j=billingJob();
+  if(!j){toast("先にお会計で伝票を選んでください",false);go("billing");return;}
+  snapshot();
+  j.items.push({name:WASH_MENU[i][0],kind:"工賃",qty:1,price:WASH_MENU[i][1],cost:0});
+  save(); renderAll(); go("billing"); toast(WASH_MENU[i][0]+" を伝票に足しました",true);
+}
+var _origMessageTemplates=messageTemplates;
+messageTemplates=function(j){
+  var base=_origMessageTemplates(j);
+  var name=j.customer.replace(/（見本）$/,""), shop=state.settings.shop;
+  var extra=KAGOSHIMA_TEMPLATES.map(function(t){
+    return {title:t[0],text:name+"、いつもありがとうございます。"+shop+"です。\n"+t[1]};
+  });
+  extra.push({title:"✨ 洗車・コーティングのご案内",
+    text:name+"、いつもありがとうございます。"+shop+"です。\n降灰や黄砂でお車が汚れていませんか。手洗い洗車とエアフィルター点検、コーティングのご案内です。点検やオイル交換と一緒だと待ち時間も少なく済みます。お気軽にご相談ください。"});
+  return base.concat(extra);
+};
+/* ================= 代車の保険・同意チェック ================= */
+function loanerExtraHtml(){
+  if(!state.loaners.length)return "";
+  return '<h2>🛡 代車の保険・車検期限と貸出同意</h2><div class="grid g2">'+state.loaners.map(function(l){
+    return '<div class="card"><b>'+esc(l.car)+"</b> "+(l.plate?'<span class="plate">'+esc(l.plate)+"</span>":"")+
+      '<div class="grid g2"><div><label class="f">任意保険の期限</label><input type="date" id="lnIns-'+l.id+'" value="'+esc(l.insuranceDue||"")+'"></div>'+
+      '<div><label class="f">車検満了日</label><input type="date" id="lnInsp-'+l.id+'" value="'+esc(l.inspectionDue||"")+'"></div></div>'+
+      '<div class="row" style="margin-top:6px">'+
+      (l.insuranceDue?'<span>保険 '+duePill(l.insuranceDue)+"</span>":"")+
+      (l.inspectionDue?'<span>車検 '+duePill(l.inspectionDue)+"</span>":"")+"</div>"+
+      '<div class="row" style="margin-top:10px"><button class="btn small primary" onclick="saveLoanerDates(\''+l.id+'\')">期限を保存</button>'+
+      '<button class="btn small orange" onclick="printLoanerConsent(\''+l.id+'\')">🖨 貸出同意チェックリスト印刷</button></div></div>';
+  }).join("")+"</div>";
+}
+function saveLoanerDates(id){
+  var l=state.loaners.filter(function(x){return x.id===id})[0]; if(!l)return;
+  snapshot(); l.insuranceDue=$("lnIns-"+id).value; l.inspectionDue=$("lnInsp-"+id).value;
+  save(); renderAll(); toast("代車の期限を保存しました",true);
+}
+function printLoanerConsent(id){
+  var l=state.loaners.filter(function(x){return x.id===id})[0]; if(!l)return;
+  $("printPaper").innerHTML="<h2 style='letter-spacing:.1em'>代車貸出同意書</h2>"+
+    "<p>"+esc(state.settings.shop)+"　"+fmtDateY(todayStr())+"</p>"+
+    "<table><tr><th>代車</th><td>"+esc(l.car)+"（"+esc(l.plate||"")+"）</td></tr>"+
+    "<tr><th>借りる方</th><td>"+esc(l.to||"")+"　電話："+esc(l.phone||"")+"</td></tr>"+
+    "<tr><th>貸出期間</th><td>"+fmtDateY(l.outDate)+" 〜 "+fmtDateY(l.dueDate)+"</td></tr></table>"+
+    "<h3>確認チェック</h3>"+
+    ["運転免許証を確認した","保険の補償内容を説明した","燃料は借りたときと同じ量で返す","事故・故障のときはすぐ工場へ連絡する","返却予定日時を確認した"].map(function(c){
+      return "<p>☐ "+c+"</p>";
+    }).join("")+
+    "<p style='margin-top:26px'>署名：＿＿＿＿＿＿＿＿＿＿＿＿　工場確認：＿＿＿＿＿＿＿＿</p>";
+  $("printOverlay").classList.add("on");
+}
+var _origRenderLoaner=renderLoaner;
+renderLoaner=function(){ _origRenderLoaner(); $("view-loaner").insertAdjacentHTML("beforeend",loanerExtraHtml()); };
+</script>
+<script>
+/* ================= 時計・天気（Open-Meteo） ================= */
+var WEATHER_PLACES=[
+ {name:"鹿児島市",lat:31.5969,lon:130.5096},
+ {name:"日置市伊集院",lat:31.6282,lon:130.3617},
+ {name:"いちき串木野市",lat:31.7443,lon:130.2861},
+ {name:"薩摩川内市",lat:31.8147,lon:130.3061}
+];
+var WMO={0:["☀️","快晴"],1:["🌤","晴れ"],2:["⛅","曇り時々晴れ"],3:["☁️","曇り"],
+ 45:["🌫","霧"],48:["🌫","霧"],51:["🌦","小雨"],53:["🌦","小雨"],55:["🌧","霧雨"],
+ 56:["🌧","着氷性の霧雨"],57:["🌧","着氷性の霧雨"],61:["🌧","弱い雨"],63:["🌧","雨"],65:["🌧","強い雨"],
+ 66:["🌧","着氷性の雨"],67:["🌧","着氷性の雨"],71:["🌨","弱い雪"],73:["🌨","雪"],75:["❄️","強い雪"],
+ 77:["🌨","雪"],80:["🌦","にわか雨"],81:["🌧","にわか雨"],82:["⛈","激しいにわか雨"],
+ 85:["🌨","にわか雪"],86:["🌨","にわか雪"],95:["⛈","雷雨"],96:["⛈","雷雨（ひょう）"],99:["⛈","雷雨（ひょう）"]};
+function wmo(code){ return WMO[code]||["🌡","—"]; }
+var weatherData=null, weatherFetchedAt="", weatherError=false, weatherLoading=false;
+try{
+  var wc=JSON.parse(localStorage.getItem("seibi-weather-cache")||"null");
+  if(wc&&wc.data){weatherData=wc.data;weatherFetchedAt=wc.at||"";}
+}catch(e){}
+function clockWeatherHtml(){
+  return '<div class="card clock-weather"><div class="row between">'+
+    '<div><div class="clock-date" id="homeClockDate"></div><div class="clock-time" id="homeClockTime">--:--:--</div></div>'+
+    '<div class="row"><span class="muted small" style="font-weight:800" id="weatherAt">'+
+    (weatherFetchedAt?"天気："+esc(weatherFetchedAt)+" 取得（Open-Meteo）":"天気を取得中…")+'</span>'+
+    '<button class="btn small" onclick="fetchWeather(true)">🔄 天気を更新</button></div></div>'+
+    '<div id="weatherBox">'+weatherHtml()+'</div></div>';
+}
+function weatherHtml(){
+  if(!weatherData){
+    return weatherError?'<p style="font-weight:900;margin:10px 0 0">🌡 天気を取得できませんでした。インターネット接続を確認して「天気を更新」を押してください。</p>'
+      :'<p class="muted" style="font-weight:800;margin:10px 0 0">🌡 天気を取得中…</p>';
+  }
+  var alertHtml="";
+  var storm=weatherData.some(function(p){return [65,82,95,96,99].indexOf(p.code)>=0||num(p.gust)>=60});
+  var month=new Date().getMonth()+1;
+  if(storm||month>=6&&month<=10){
+    alertHtml='<div class="comment" style="margin:10px 0 0">'+
+      (storm?"⛈ 強風・大雨の予報があります。台風接近時は早めの点検案内を。"
+        :"🌀 台風シーズンです。台風前の点検案内文を用意しておきましょう。")+
+      ' <button class="btn small orange" onclick="estTab=\'msg\';renderEstimate();go(\'estimate\')">💬 台風・降灰の案内文へ</button></div>';
+  }
+  return (weatherError?'<p class="small" style="font-weight:900;color:var(--orange);margin:8px 0 0">⚠️ 最新の天気を取得できなかったため、前回の表示です。</p>':"")+
+  '<div class="grid g4" style="margin-top:10px">'+weatherData.map(function(p){
+    var w=wmo(p.code);
+    return '<div class="weather-place"><b>'+esc(p.name)+'</b><div class="weather-now">'+w[0]+" "+Math.round(p.temp)+"℃</div>"+
+      '<div class="small" style="font-weight:800">'+w[1]+" ／ 降水確率 "+(p.pop==null?"—":Math.round(p.pop)+"％")+
+      "<br>風 "+Math.round(p.wind)+" km/h</div>"+
+      '<div class="weather-week">'+(p.daily||[]).slice(0,7).map(function(d){
+        var dt=new Date(d.date+"T00:00:00"), dw=wmo(d.code);
+        return '<span title="'+esc(dw[1])+'">'+(dt.getMonth()+1)+"/"+dt.getDate()+"<br>"+dw[0]+"<br>"+
+          Math.round(d.max)+"°/"+Math.round(d.min)+"°<br>"+(d.pop==null?"—":Math.round(d.pop)+"%")+"</span>";
+      }).join("")+"</div></div>";
+  }).join("")+"</div>"+alertHtml+
+  '<p class="muted small" style="font-weight:700;margin:8px 0 0">🌋 桜島の降灰は天気予報では分かりません。降灰があった日は'+
+  ' <button class="btn small" onclick="estTab=\'msg\';renderEstimate();go(\'estimate\')">降灰後の案内文</button> から洗車・フィルター点検を案内しましょう。</p>';
+}
+function updateWeatherBox(){
+  var box=$("weatherBox"); if(box)box.innerHTML=weatherHtml();
+  var at=$("weatherAt");
+  if(at)at.textContent=weatherFetchedAt?"天気："+weatherFetchedAt+" 取得（Open-Meteo）"+(weatherError?"（前回表示）":"")
+    :weatherError?"天気を取得できませんでした":"天気を取得中…";
+}
+function fetchWeather(manual){
+  if(weatherLoading)return;
+  weatherLoading=true;
+  var lat=WEATHER_PLACES.map(function(p){return p.lat}).join(",");
+  var lon=WEATHER_PLACES.map(function(p){return p.lon}).join(",");
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+    "&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m"+
+    "&hourly=precipitation_probability"+
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"+
+    "&timezone=Asia%2FTokyo&forecast_days=7";
+  fetch(url).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.json();
+  }).then(function(json){
+    var arr=Array.isArray(json)?json:[json];
+    weatherData=arr.map(function(d,i){
+      var pop=null;
+      if(d.hourly&&d.hourly.time&&d.current){
+        var hourKey=String(d.current.time||"").slice(0,13);
+        var idx=d.hourly.time.findIndex(function(t){return String(t).slice(0,13)===hourKey});
+        if(idx>=0)pop=d.hourly.precipitation_probability[idx];
+      }
+      return {name:WEATHER_PLACES[i].name,temp:d.current.temperature_2m,code:d.current.weather_code,
+        wind:d.current.wind_speed_10m,gust:d.current.wind_gusts_10m,pop:pop,
+        daily:(d.daily.time||[]).map(function(date,k){
+          return {date:date,code:d.daily.weather_code[k],max:d.daily.temperature_2m_max[k],
+            min:d.daily.temperature_2m_min[k],pop:d.daily.precipitation_probability_max[k]};
+        })};
+    });
+    var now=new Date();
+    weatherFetchedAt=fmtDate(todayStr())+" "+pad(now.getHours())+":"+pad(now.getMinutes());
+    weatherError=false;
+    try{localStorage.setItem("seibi-weather-cache",JSON.stringify({data:weatherData,at:weatherFetchedAt}));}catch(e){}
+    weatherLoading=false; updateWeatherBox();
+    if(manual)toast("天気を更新しました",false);
+  }).catch(function(){
+    weatherLoading=false; weatherError=true; updateWeatherBox();
+    if(manual)toast(weatherData?"天気を取得できませんでした。前回の表示です":"天気を取得できませんでした",false);
+  });
+}
+function tickClock(){
+  var dEl=$("homeClockDate"), tEl=$("homeClockTime");
+  if(!dEl||!tEl)return;
+  var now=new Date();
+  dEl.textContent=fmtDateY(todayStr());
+  tEl.textContent=pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+}
+setInterval(tickClock,1000);
+setInterval(function(){fetchWeather(false);},30*60*1000);
+/* ================= 地域イベント ================= */
+var OFFICIAL_LINKS=[
+ ["鹿児島市","かごしま市観光ナビ（イベント）","https://www.kagoshima-yokanavi.jp/event","桜島・仙巌園・天文館。おはら祭や花火大会の公式情報"],
+ ["日置市・伊集院","日置市観光協会","https://hiokishi-kankou.com/","伊集院・美山の薩摩焼、妙円寺詣り、体験観光"],
+ ["いちき串木野市","いちき串木野市 観光（市公式）","http://www.city.ichikikushikino.lg.jp/kanko/index.html","まぐろのまち。浜競馬や物産館、冠岳・照島"],
+ ["薩摩川内市・川内","薩摩川内観光物産ガイド こころ","https://satsumasendai.gr.jp","川内大綱引・川内川花火大会・甑島の公式ガイド"]
+];
+var SEASON_EVENTS=[
+ [1,"初詣・イルミネーション","みなと大通り公園や川内駅前のイルミネーションが冬の話題に。","「イルミネーション、もう見に行きました？」"],
+ [2,"梅・早春の花","梅の花や菜の花の便り。ドライブ日和の話題に。","「週末はどこかドライブ行きました？」"],
+ [3,"桜・春祭り","各地で桜が見頃。年度末は車検も混む時期。","「桜、どこで見ました？」"],
+ [4,"春の行事・浜競馬の季節","串木野浜競馬大会など春の行事（日程は公式で要確認）。","「浜競馬、見たことあります？」"],
+ [5,"GW・新緑ドライブ","連休のドライブ前にタイヤ・オイル点検の声かけ。","「GWはどこか行かれますか？」"],
+ [6,"梅雨・あじさい","あじさいの見頃と梅雨入り。ワイパー点検の話題に。","「ワイパー、拭き残し出てませんか？」"],
+ [7,"夏祭り・海開き","各地の夏祭りと海水浴シーズン。降灰後の洗車も。","「夏祭り、今年は行かれますか？」"],
+ [8,"花火大会","かごしま錦江湾サマーナイト大花火大会、川内川花火大会（例年8/16）。","「花火、どこから見ました？」"],
+ [9,"川内大綱引・秋祭り","川内大綱引は例年、秋分の日の前日。秋祭りの季節。","「大綱引、迫力ありますよね」"],
+ [10,"妙円寺詣り・秋の行事","伊集院の妙円寺詣り（10月）。武者行列が見もの。","「妙円寺詣り、行かれました？」"],
+ [11,"おはら祭・産業祭・物産展","鹿児島のおはら祭、薩摩川内はんやまつり（例年11月第1日曜）、各地の産業祭・物産展。","「物産展で何か買いました？」"],
+ [12,"イルミネーション・年末","各地でイルミネーション点灯。年末年始の休み確認も。","「年末年始はどう過ごされますか？」"]
+];
+function renderEvents(){
+  if(!Array.isArray(state.localEvents))state.localEvents=[];
+  var month=new Date().getMonth()+1;
+  var upcoming=state.localEvents.filter(function(e){return e.date>=todayStr()})
+    .sort(function(a,b){return a.date<b.date?-1:1});
+  var past=state.localEvents.filter(function(e){return e.date<todayStr()})
+    .sort(function(a,b){return a.date>b.date?-1:1}).slice(0,6);
+  $("view-events").innerHTML=
+  "<h1>🎪 地域イベント</h1>"+
+  '<p class="lead">鹿児島市・伊集院・串木野・川内周辺のイベント情報。お客さんとの会話の種にどうぞ。日程は公式サイトで確認してください。</p>'+
+  '<div class="comment">💬 今月の会話の種：'+esc(SEASON_EVENTS[month-1][3])+"（"+esc(SEASON_EVENTS[month-1][1])+"）</div>"+
+  '<h2>🔗 公式観光サイト</h2><div class="grid g2">'+
+  OFFICIAL_LINKS.map(function(l){
+    return '<a class="maker-link" href="'+esc(l[2])+'" target="_blank" rel="noopener"><b>'+esc(l[0])+"｜"+esc(l[1])+" ↗</b>"+
+      '<span class="sub">'+esc(l[3])+"</span></a>";
+  }).join("")+"</div>"+
+  '<h2>📅 季節の定番イベント年間カレンダー</h2><div class="grid g4">'+
+  SEASON_EVENTS.map(function(ev){
+    return '<div class="card'+(ev[0]===month?" annual-now":"")+'"><b>'+ev[0]+"月 "+esc(ev[1])+"</b>"+
+      (ev[0]===month?' <span class="pill orange">今月</span>':"")+
+      '<p class="small" style="font-weight:700;margin:6px 0">'+esc(ev[2])+"</p>"+
+      '<p class="small muted" style="font-weight:800;margin:0">💬 '+esc(ev[3])+"</p></div>";
+  }).join("")+"</div>"+
+  '<h2>📌 登録したイベント（今後）</h2>'+
+  (upcoming.length?'<div class="grid g3">'+upcoming.map(function(e){return localEventCard(e)}).join("")+"</div>"
+    :'<div class="empty">登録したイベントはまだありません。下から足せます。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ イベントを登録</h3><div class="grid g4">'+
+  '<div><label class="f">イベント名</label><input type="text" id="evTitle" placeholder="例：〇〇夏祭り"></div>'+
+  '<div><label class="f">日付</label><input type="date" id="evDate"></div>'+
+  '<div><label class="f">地区</label><select id="evArea">'+AREAS.map(function(a){return "<option>"+a+"</option>"}).join("")+"</select></div>"+
+  '<div><label class="f">場所</label><input type="text" id="evPlace" placeholder="例：〇〇公園"></div></div>'+
+  '<label class="f">メモ・会話の種</label><input type="text" id="evMemo" placeholder="例：花火は20時から。駐車場が混む">'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addLocalEvent()">イベントを登録</button></div>'+
+  (past.length?'<h2>🕰 終わったイベント</h2><div class="grid g3">'+past.map(function(e){return localEventCard(e)}).join("")+"</div>":"");
+}
+function localEventCard(e){
+  var d=daysUntil(e.date);
+  return '<div class="card"><div class="row between"><b>'+esc(e.title)+(e.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+    (d===0?'<span class="pill orange">今日</span>':d>0?'<span class="pill blue">あと'+d+"日</span>":'<span class="pill gray">終了</span>')+"</div>"+
+    '<div class="small" style="font-weight:800">'+fmtDateY(e.date)+" ／ "+esc(e.area||"")+(e.place?" ／ "+esc(e.place):"")+
+    (e.memo?"<br>💬 "+esc(e.memo):"")+'</div>'+
+    '<button class="btn small danger" style="margin-top:8px" onclick="deleteLocalEvent(\''+e.id+'\')">消す</button></div>';
+}
+function addLocalEvent(){
+  var title=$("evTitle").value.trim(), date=$("evDate").value;
+  if(!title||!date){toast("イベント名と日付を入れてください",false);return;}
+  if(!Array.isArray(state.localEvents))state.localEvents=[];
+  snapshot();
+  state.localEvents.push({id:uid(),title:title,date:date,area:$("evArea").value,
+    place:$("evPlace").value.trim(),memo:$("evMemo").value.trim()});
+  save(); renderAll(); toast("イベントを登録しました",true);
+}
+function deleteLocalEvent(id){
+  snapshot(); state.localEvents=state.localEvents.filter(function(e){return e.id!==id});
+  save(); renderAll(); toast("イベントを消しました",true);
+}
+function eventsTeaserHtml(){
+  if(!Array.isArray(state.localEvents))state.localEvents=[];
+  var month=new Date().getMonth()+1;
+  var next=state.localEvents.filter(function(e){return e.date>=todayStr()})
+    .sort(function(a,b){return a.date<b.date?-1:1})[0];
+  return '<div class="card" style="margin:12px 0"><div class="row between"><b>🎪 地域イベント・会話の種</b>'+
+    '<button class="btn small" onclick="go(\'events\')">地域イベントを見る</button></div>'+
+    '<p class="small" style="font-weight:800;margin:6px 0 0">'+esc(SEASON_EVENTS[month-1][1])+"："+esc(SEASON_EVENTS[month-1][3])+
+    (next?"<br>📌 次の登録イベント："+esc(next.title)+"（"+fmtDate(next.date)+"・"+esc(next.area||"")+"）":"")+"</p></div>";
+}
+/* ================= 全体検索・ショートカット ================= */
+function openGlobalSearch(){
+  var ov=$("globalSearchOverlay");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.className="overlay"; ov.id="globalSearchOverlay";
+    ov.innerHTML='<div class="sheet"><div class="row between"><h2 style="margin:0">🔍 全体検索</h2>'+
+      '<button class="btn small" onclick="closeGlobalSearch()">✕ 閉じる</button></div>'+
+      '<input type="search" id="globalSearchInput" placeholder="顧客・車両・伝票・部品・ナレッジ・連絡先を横断検索" style="font-size:19px;margin-top:10px" oninput="renderGlobalSearch()">'+
+      '<div id="globalSearchResult" style="margin-top:12px"></div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.classList.add("on");
+  renderGlobalSearch();
+  setTimeout(function(){var i=$("globalSearchInput");if(i){i.focus();i.select();}},50);
+}
+function closeGlobalSearch(){ var ov=$("globalSearchOverlay"); if(ov)ov.classList.remove("on"); }
+function searchGo(view,jobId){
+  closeGlobalSearch();
+  if(jobId){openJob(jobId);return;}
+  go(view);
+}
+function renderGlobalSearch(){
+  var el=$("globalSearchResult"); if(!el)return;
+  var q=($("globalSearchInput").value||"").trim().toLowerCase();
+  if(!q){el.innerHTML='<p class="muted" style="font-weight:800">名前・ナンバー・部品名・症状の一部を入れてください。</p>';return;}
+  function hit(s){return String(s||"").toLowerCase().indexOf(q)>=0;}
+  var out=[];
+  state.jobs.filter(function(j){return hit(j.customer+" "+j.phone+" "+j.car+" "+j.plate+" "+(j.no||"")+" "+(j.menus||[]).join(" ")+" "+j.symptom)})
+    .slice(0,6).forEach(function(j){out.push(["📋 伝票",j.customer+" ／ "+(j.car||"")+" ／ "+(j.menus||[]).join("・"),"jobs",j.id]);});
+  state.vehicles.filter(function(v){return hit(v.customer+" "+v.phone+" "+v.car+" "+v.plate+" "+(v.vin||"")+" "+(v.modelType||""))})
+    .slice(0,6).forEach(function(v){out.push(["🚗 車両",v.customer+" ／ "+(v.car||"")+" ／ "+(v.plate||""),"customers",null]);});
+  state.parts.filter(function(p){return hit(p.name+" "+(p.supplier||""))})
+    .slice(0,4).forEach(function(p){out.push(["📦 部品",p.name+"（残り "+p.stock+(p.unit||"個")+"）","parts",null]);});
+  state.knowledge.filter(function(k){return hit(k.kind+k.title+k.body)})
+    .slice(0,4).forEach(function(k){out.push(["🧠 ナレッジ",k.title,"knowledge",null]);});
+  FAULT_KNOWLEDGE.filter(function(f){return hit(f[0]+f[1])})
+    .slice(0,3).forEach(function(f){out.push(["🩺 故障診断",f[0],"diag",null]);});
+  (state.fitments||[]).filter(function(f){return hit(f.car+f.oil+f.plug+f.wiper+f.battery)})
+    .slice(0,3).forEach(function(f){out.push(["🧩 適合",f.car,"diag",null]);});
+  (state.contacts||[]).filter(function(c){return hit(c.name+" "+c.tel+" "+c.when)})
+    .slice(0,4).forEach(function(c){out.push(["☎️ 連絡先",c.name+" "+(c.tel||""),"contacts",null]);});
+  (state.localEvents||[]).filter(function(e){return hit(e.title+" "+e.area+" "+e.place)})
+    .slice(0,3).forEach(function(e){out.push(["🎪 イベント",e.title+"（"+fmtDate(e.date)+"）","events",null]);});
+  el.innerHTML=out.length?'<div class="mini-list">'+out.map(function(r){
+    return '<button class="mini" onclick="searchGo(\''+r[2]+"'"+(r[3]?",'"+r[3]+"'":",null")+')"><span class="pill blue">'+esc(r[0])+"</span> <b>"+esc(r[1])+"</b></button>";
+  }).join("")+"</div>":'<div class="empty">見つかりませんでした。</div>';
+}
+document.addEventListener("keydown",function(e){
+  var tag=(e.target&&e.target.tagName)||"";
+  var typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||e.target.isContentEditable;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openGlobalSearch();return;}
+  if(e.key==="Escape"){closeGlobalSearch();return;}
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key.toLowerCase();
+  if(k==="/"){e.preventDefault();openGlobalSearch();}
+  else if(k==="n"){openWizard();}
+  else if(k==="h")go("home");
+  else if(k==="b")go("board");
+  else if(k==="j")go("jobs");
+  else if(k==="c")go("customers");
+  else if(k==="i")go("inspection");
+  else if(k==="r")go("recall");
+  else if(k==="p")go("parts");
+  else if(k==="?")go("help");
+});
+function toggleNav(){ $("mainNav").classList.toggle("open"); }
+var _origGo=go;
+go=function(view){ _origGo(view); $("mainNav").classList.remove("open"); };
+ensureV3();
+</script>
+
+<script>
 
 /* ================= 全体描画・起動 ================= */
 function renderAll(){
+  ensureV3();
   if(!state.contacts)state.contacts=seedContacts();
   var d=new Date();
   $("todayLabel").textContent=fmtDateY(todayStr());
   renderSampleBanner();
   renderHome(); renderJobs(); renderBilling(); renderCustomers();
-  renderInspection(); renderParts(); renderLoaner(); renderCalendar();
+  renderInspection(); renderRecall(); renderParts(); renderLoaner(); renderCalendar();
   renderEstimate(); renderSales(); renderKnowledge();
+  renderBoard(); renderCheck(); renderCare(); renderDiag();
+  renderBiz(); renderInsurance(); renderShop(); renderEvents();
   renderContacts(); renderHelp();
+  tickClock();
   renderNav();
   VIEWS.forEach(function(v){ $("view-"+v[0]).classList.toggle("on",v[0]===currentView); });
 }
@@ -2576,6 +4191,7 @@ save(false);
 $("savedLabel").textContent="✓ 保存済み";
 renderAll();
 go("home");
+fetchWeather(false);
 </script>
 </body>
 </html>
