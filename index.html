@@ -378,6 +378,53 @@ kbd{background:var(--card2);border:1.5px solid var(--line);border-bottom-width:3
   .weather-compact{font-size:14px;padding:6px 12px}
   .weather-week{font-size:10px}
 }
+
+/* ===== v5 A4印刷 ===== */
+#printOverlay .sheet{width:min(1180px,100%)}
+.paper{max-width:800px;margin:0 auto;padding:44px 48px;font-size:15.5px;line-height:1.65;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+.paper.land{max-width:1120px}
+.paper h2{font-size:27px;letter-spacing:.18em;margin:2px 0 14px}
+.paper h3{font-size:18px;margin:20px 0 6px;border-bottom:2px solid #333;padding-bottom:3px}
+.paper p{margin:8px 0}
+.paper table{margin:10px 0 16px}
+.paper th{background:#e9e9e9;border:1px solid #555;padding:7px 9px;font-weight:900}
+.paper td{border:1px solid #555;padding:7px 9px;vertical-align:top}
+.paper .print-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;border-bottom:2.5px solid #111;padding-bottom:6px;margin-bottom:14px;font-size:14.5px}
+.paper .print-foot{border-top:1.5px solid #111;margin-top:22px;padding-top:6px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.paper .cal-table td{height:76px;width:14.28%;font-size:13px;line-height:1.45}
+.paper .cal-table .d{font-size:17px;font-weight:900}
+.paper .cal-table td.other{background:#f2f2f2;color:#666}
+.paper .cal-table td.today{outline:3px solid #111;outline-offset:-3px}
+.paper .board-table td{width:25%;vertical-align:top}
+.paper .board-card{border:1.5px solid #333;border-radius:8px;padding:7px 9px;margin-bottom:8px}
+#printFab{position:fixed;right:16px;z-index:60;border:none;border-radius:999px;background:var(--orange);color:#fff;font-weight:900;font-size:16.5px;padding:14px 22px;min-height:56px;box-shadow:0 6px 22px rgba(0,0,0,.32);bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#printFab:hover{filter:brightness(1.07)}
+.wrap{padding-bottom:120px}
+@media(max-width:680px){.paper{padding:20px 14px;font-size:14.5px}.paper h2{font-size:22px}#printFab{font-size:15px;padding:12px 18px;right:10px}}
+@media print{
+  @page{size:A4 portrait;margin:12mm 10mm 15mm;
+    @bottom-center{content:"— " counter(page) " / " counter(pages) " ページ —";font-size:9.5pt;color:#222}}
+  @page a4land{size:A4 landscape;margin:10mm 10mm 13mm;
+    @bottom-center{content:"— " counter(page) " / " counter(pages) " ページ —";font-size:9.5pt;color:#222}}
+  html,body{background:#fff!important}
+  .topbar,.wrap,#toast,#printFab,.overlay{display:none!important}
+  #printOverlay{display:block!important;position:static;padding:0;overflow:visible;background:none}
+  #printOverlay .sheet{box-shadow:none;padding:0;width:100%;margin:0;border-radius:0;background:#fff}
+  #printOverlay .no-print{display:none!important}
+  .paper{border:none;box-shadow:none;padding:0;margin:0;max-width:none;width:100%;font-size:11.5pt;line-height:1.6;color:#000;background:#fff}
+  .paper.land{page:a4land;max-width:none}
+  .paper *{color:#000!important;text-shadow:none!important}
+  .paper th{background:#e9e9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paper td,.paper th{border-color:#333}
+  .paper h2{font-size:20pt}
+  .paper h3{font-size:13.5pt;break-after:avoid}
+  .paper thead{display:table-header-group}
+  .paper tr{break-inside:avoid}
+  .paper .board-card,.paper img{break-inside:avoid}
+  .paper img{max-width:100%}
+  .paper a{color:#000!important;text-decoration:none}
+  .page-break{break-before:page}
+}
 </style>
 </head>
 <body>
@@ -462,15 +509,17 @@ kbd{background:var(--card2);border:1.5px solid var(--line);border-bottom-width:3
 </div></div>
 <!-- 印刷 -->
 <div class="overlay" id="printOverlay"><div class="sheet">
-  <div class="row between no-print" style="margin-bottom:12px">
-    <span class="big">🖨 印刷する紙の見本です</span>
+  <div class="row between no-print" style="margin-bottom:10px">
+    <span class="big">🖨️ 印刷する紙の見本です（<span id="printOrient">A4縦</span>）</span>
     <span class="row">
+      <button class="btn orange" style="font-size:19px;padding:12px 26px" onclick="window.print()">🖨️ この紙を印刷する</button>
       <button class="btn" onclick="document.getElementById('printOverlay').classList.remove('on')">閉じる</button>
     </span>
   </div>
-  <p class="no-print" style="margin:0 0 10px;font-weight:900;font-size:19px">🖨 印刷するには、キーボードの <b>Ctrl + P</b>（Macは ⌘ + P）を押してください。A4の紙にちょうど収まります。</p>
+  <p class="no-print" style="margin:0 0 12px;font-weight:800">ボタンが効かないときは、キーボードの <b>Ctrl + P</b>（Macは ⌘ + P）を押してください。プリンターの設定は「<b>A4</b>」「倍率 <b>100％（実際のサイズ）</b>」がおすすめです。白黒印刷でも読める濃さにしてあります。</p>
   <div class="paper" id="printPaper"></div>
 </div></div>
+<button id="printFab" onclick="printCurrentView()" style="display:none">🖨️ 印刷</button>
 
 <div id="toast"><span id="toastText"></span><button onclick="undoLast()">↩ 取り消す</button></div>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none">
@@ -705,6 +754,7 @@ function go(view){
   currentView=view;
   VIEWS.forEach(function(v){ $("view-"+v[0]).classList.toggle("on",v[0]===view); });
   renderNav(); window.scrollTo({top:0,behavior:"smooth"});
+  if(typeof updatePrintFab==="function")updatePrintFab();
 }
 function renderSampleBanner(){
   $("sampleBanner").innerHTML=hasSample()?
@@ -760,6 +810,8 @@ function renderHome(){
     '<button class="big-action ba-purple" onclick="go(\'inspection\')"><span class="icon">📞</span><span class="t">車検が近い人</span><span class="s">電話する人の一覧</span></button>'+
   "</div>"+
   '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printUnpaidList()">🖨️ 未収リストを印刷</button>'+
+  '<button class="btn" onclick="printMonthlyReport()">🖨️ 月次レポートを印刷</button></div>'+
   dashboardExtra()+seasonalCard()+eventsTeaserHtml()+newYearBanner()+recallHomeBanner()+homeExtra()+
   '<div class="grid g5">'+
     '<div class="stat"><div class="n">'+todayJobs.length+'</div><div class="l">今日の入庫</div></div>'+
@@ -973,6 +1025,7 @@ function renderJobs(){
   "<h1>📋 受付・作業伝票</h1>"+
   '<p class="lead">状態は下のボタンを1回押すだけ。「受付 → 作業中 → 完了 → 納車済み」と進めていきます。</p>'+
   '<div class="row"><button class="btn primary" style="font-size:21px" onclick="openWizard()">🚙 車が来た（受付する）</button>'+
+  '<button class="btn orange" onclick="printJobsList()">🖨️ 伝票一覧を印刷（A4横）</button>'+
   '<input type="search" id="jobSearchInput" placeholder="🔍 名前・ナンバー・電話の一部で探す" value="'+esc(jobSearch)+'" style="flex:1;min-width:240px" oninput="jobSearch=this.value;renderJobList()"></div>'+
   '<div class="chips">'+JOB_FILTERS.map(function(f){
       var n=f==="全部"?state.jobs.length:state.jobs.filter(function(j){
@@ -1188,7 +1241,7 @@ function printDoc(kind){
     (kind==="領収書"?"<p>但し書き：自動車整備代として"+(j.payMethod?"（"+esc(j.payMethod)+"）":"")+"</p>":"")+
     (j.symptom?"<p>ご依頼内容："+esc(j.symptom)+"</p>":"")+
     "<p style='margin-top:26px'>ありがとうございました。またのご来店をお待ちしております。</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 
 /* ================= お客さん・車の台帳 ================= */
@@ -1197,6 +1250,7 @@ function renderCustomers(){
   $("view-customers").innerHTML=
   "<h1>👥 お客さん・車の台帳</h1>"+
   '<p class="lead">「前回何やった？」はここ。名前・ナンバー・電話の一部で探せます。</p>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printLedger()">🖨️ 顧客・車両台帳を印刷（A4横）</button></div>'+
   '<input type="search" placeholder="🔍 名前・ナンバー・電話の一部で探す" value="'+esc(custSearch)+
   '" oninput="custSearch=this.value;renderCustomerList()" style="font-size:21px">';
   var div=document.createElement("div"); div.id="customerList"; div.style.marginTop="14px";
@@ -1283,6 +1337,8 @@ function renderInspection(){
   '<div class="comment">💬 ひとこと：'+(overdue?"車検の期限が過ぎた車が "+overdue+" 台あります。まず電話しましょう。"
     :soon?"1か月以内に車検の人が "+soon+" 人。予約の電話は早いほど喜ばれます。"
     :"近い車検はありません。オイル交換の声かけも忘れずに。")+"</div>"+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printInspectionList()">🖨️ 車検間近リストを印刷</button>'+
+  '<button class="btn" onclick="printGuideList()">🖨️ 次回案内リストを印刷</button></div>'+
   '<div class="grid g2">'+list.map(function(v){
     var d=daysUntil(v.inspection);
     return '<div class="card insp '+inspClass(d)+'">'+
@@ -1776,7 +1832,7 @@ function printContacts(){
       }).join("")+"</table>";
   });
   $("printPaper").innerHTML=html;
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 </script>
 <script>
@@ -1822,6 +1878,8 @@ function renderSales(){
   $("view-sales").innerHTML=
   "<h1>💰 売上メモ</h1>"+
   '<p class="lead">「入金済み」にした伝票だけを数えます。ツケや未請求は下に別で出ます。</p>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printUnpaidList()">🖨️ 未収リストを印刷</button>'+
+  '<button class="btn" onclick="printMonthlyReport()">🖨️ 月次レポートを印刷</button></div>'+
   '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
   '<div class="grid g4">'+
     '<div class="stat"><div class="n" style="font-size:32px;padding-top:6px">'+yen(todaySum)+'</div><div class="l">今日の入金</div></div>'+
@@ -1870,7 +1928,8 @@ function renderHelp(){
   '<input type="search" placeholder="例：山田／12-34／090" value="'+esc(troubleSearch)+
   '" oninput="troubleSearch=this.value;renderTrouble()" style="font-size:22px">'+
   '<div id="troubleResult" style="margin-top:12px"></div>'+
-  "<h2>📖 使い方（この順番だけ覚えればOK）</h2>"+
+  '<div class="row between"><h2>📖 使い方（この順番だけ覚えればOK）</h2>'+
+  '<button class="btn orange" onclick="printGuide()">🖨️ 使い方ガイドを印刷</button></div>'+
   '<div class="grid g2">'+
     [["1","車が来たら「🚙 車が来た（受付）」","3つの質問（誰の車？どの車？何をする？）に答えるだけ。前に来た人は名前を押すだけです。"],
      ["2","作業を始めたら「作業中」を押す","伝票の下のボタン1回で状態が変わります。部品待ち・完了も同じです。"],
@@ -2005,11 +2064,16 @@ function printToday(){
       active.map(function(j){return "<tr><td>"+esc(j.customer)+"</td><td>"+esc(j.car||"")+" "+esc(j.plate||"")+
         "</td><td>"+esc((j.menus||[]).join("・"))+"</td><td>"+esc(j.status)+"</td><td>"+fmtDate(j.dueDate)+"</td></tr>"}).join("")+"</table>"
       :"<p>なし</p>")+
+    "<h3>今日の予約</h3>"+
+    (reservationsOn(t).length?"<table><tr><th>時刻</th><th>種類</th><th>お客さん</th><th>車</th><th>代車・メモ</th></tr>"+
+      reservationsOn(t).map(function(r){return "<tr><td>"+esc(r.time||"")+"</td><td>"+esc(r.type)+"</td><td>"+esc(r.customer)+
+        "</td><td>"+esc(r.car||"")+"</td><td>"+esc([r.loaner,r.note].filter(Boolean).join(" ／ "))+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>")+
     "<h3>車検が近い人（30日以内）</h3>"+
     (insp.length?"<table><tr><th>お客さん</th><th>車</th><th>車検満了日</th><th>電話</th></tr>"+
       insp.map(function(v){return "<tr><td>"+esc(v.customer)+"</td><td>"+esc(v.car||"")+"</td><td>"+
         fmtDateY(v.inspection)+"</td><td>"+esc(v.phone||"")+"</td></tr>"}).join("")+"</table>":"<p>なし</p>");
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function restoreSample(){
   askConfirm("見本を入れますか？","見本のお客さんや伝票を足します。いまのデータは消えません。",function(){
@@ -2246,7 +2310,8 @@ function renderCalendar(){
     '<div class="row"><button class="btn small" onclick="calOffset--;renderCalendar()">← 前</button>'+
     '<span class="big">'+title+'</span>'+
     '<button class="btn small" onclick="calOffset++;renderCalendar()">次 →</button>'+
-    '<button class="btn small" onclick="calOffset=0;calSelected=todayStr();renderCalendar()">今日</button></div></div>'+
+    '<button class="btn small" onclick="calOffset=0;calSelected=todayStr();renderCalendar()">今日</button>'+
+    '<button class="btn small orange" onclick="printMonthCalendar()">🖨️ カレンダーを印刷（A4横）</button></div></div>'+
   '<div class="cal-grid cal-head">'+YOUBI.map(function(y){return "<div>"+y+"</div>"}).join("")+"</div>"+
   '<div class="cal-grid">'+cells.map(function(date){
       var d=new Date(date+"T00:00:00"), res=reservationsOn(date);
@@ -2315,7 +2380,7 @@ function printDaySchedule(){
       res.map(function(r){return "<tr><td>"+esc(r.time||"")+"</td><td>"+esc(r.type)+"</td><td>"+esc(r.customer)+
         "</td><td>"+esc(r.car||"")+"</td><td>"+esc(r.loaner||"")+"</td><td>"+esc(r.note||"")+"</td></tr>"}).join("")+"</table>"
       :"<p>予約はありません。</p>");
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function annualHtml(){
   var curMonth=new Date().getMonth()+1;
@@ -2585,10 +2650,10 @@ function createOrdersFromLow(){
 function printOrderList(){
   var low=state.parts.filter(function(p){return num(p.stock)<=num(p.minStock)});
   $("printPaper").innerHTML="<h2 style='letter-spacing:.2em'>発注リスト</h2><p>"+fmtDateY(todayStr())+"　"+esc(state.settings.shop)+"</p>"+
-    "<table><tr><th>部品</th><th>仕入先</th><th class='r'>残り</th><th class='r'>発注数</th></tr>"+
+    "<table><tr><th>部品</th><th>仕入先</th><th class='r'>残り</th><th class='r'>発注数</th><th>発注したら✓</th></tr>"+
     low.map(function(p){return "<tr><td>"+esc(p.name)+"</td><td>"+esc(p.supplier||"")+"</td><td class='r'>"+esc(p.stock)+esc(p.unit||"個")+
-      "</td><td class='r'>"+Math.max(1,num(p.minStock)*2-num(p.stock))+esc(p.unit||"個")+"</td></tr>"}).join("")+"</table>";
-  $("printOverlay").classList.add("on");
+      "</td><td class='r'>"+Math.max(1,num(p.minStock)*2-num(p.stock))+esc(p.unit||"個")+"</td><td style='text-align:center;font-size:19px'>☐</td></tr>"}).join("")+"</table><p>※在庫が足りている部品は出ていません。手書きで足すときは下の余白へ。</p>";
+  finishPrint();
 }
 /* ================= 売上分析 追加 ================= */
 function salesExtra(){
@@ -2730,7 +2795,7 @@ function printJobSheet(id){
     ((j.photos||[]).length?'<div style="display:flex;gap:8px;flex-wrap:wrap">'+j.photos.map(function(p){
       return '<img src="'+p.src+'" alt="車両写真" style="width:31%;border:1px solid #999">'}).join("")+"</div>":"")+
     "<p style='margin-top:20px'>作業者サイン：＿＿＿＿＿＿＿＿　最終確認：＿＿＿＿＿＿＿＿</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 ensureV2();
 </script>
@@ -3098,6 +3163,7 @@ function renderBoard(){
   $("view-board").innerHTML=
   "<h1>📌 作業工程ボード</h1>"+
   '<p class="lead">工場全体の流れを一目で。カードをドラッグするか、◀ ▶ ボタンで工程を進められます。</p>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printBoard()">🖨️ 作業ボードを印刷（A4横）</button></div>'+
   '<div class="kanban">'+cols.map(function(st){
     var list=state.jobs.filter(function(j){return j.status===st});
     return '<div class="kanban-col" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');if(dragJobId)setStatus(dragJobId,\''+st+'\')">'+
@@ -3180,7 +3246,7 @@ function printCheckSheet(){
     }).join("")+
     (memo?"<p><b>説明メモ：</b>"+esc(memo)+"</p>":"")+
     "<p style='margin-top:22px'>ご不明な点はお気軽にお尋ねください。ありがとうございました。</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function checkToBilling(){
   var v=findVehicle(checkVehicleId); if(!v)return;
@@ -3606,7 +3672,7 @@ function printClosing(){
         "</td><td>"+esc((j.menus||[]).join("・"))+"</td><td class='r'>"+yen(jobTotals(j).total)+"</td></tr>"}).join("")+
       "</table><p>ありがとうございました。</p></div>";
   }).join("");
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function addReview(){
   var name=$("revCustomer").value.trim(); if(!name){toast("お客さんの名前を入れてください",false);return;}
@@ -3686,7 +3752,7 @@ function printAccidentSheet(){
       return "<tr><td>"+x+"</td><td style='height:42px'></td></tr>";
     }).join("")+"</table><h3>確認チェック</h3>"+
     ACCIDENT_CHECKS.map(function(c){return "<p>☐ "+esc(c)+"</p>"}).join("");
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function addAppraisal(){
   var car=$("apCar").value.trim(); if(!car){toast("車名を入れてください",false);return;}
@@ -3818,13 +3884,13 @@ function printEmergencyCard(){
         rows.map(function(c){return "<tr><td>"+esc(c.name)+"</td><td>"+esc(c.tel||"要確認")+"</td><td>"+esc(c.when||"")+"</td></tr>"}).join("")+"</table>";
     }).join("")+
     "<p>事故のときは、まず安全確保と警察・保険会社への連絡を。</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function printFaq(){
   $("printPaper").innerHTML="<h2 style='letter-spacing:.1em'>よくある質問</h2>"+
     "<p>"+esc(state.settings.shop)+"</p>"+
     FAQ_LIST.map(function(f){return "<h3>Q. "+esc(f[0])+"</h3><p>A. "+esc(f[1])+"</p>"}).join("");
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 var _origRenderHelp=renderHelp;
 renderHelp=function(){
@@ -3973,7 +4039,7 @@ function printLoanerConsent(id){
       return "<p>☐ "+c+"</p>";
     }).join("")+
     "<p style='margin-top:26px'>署名：＿＿＿＿＿＿＿＿＿＿＿＿　工場確認：＿＿＿＿＿＿＿＿</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 var _origRenderLoaner=renderLoaner;
 renderLoaner=function(){ _origRenderLoaner(); $("view-loaner").insertAdjacentHTML("beforeend",loanerExtraHtml()); };
@@ -4146,6 +4212,7 @@ function renderEvents(){
   $("view-events").innerHTML=
   "<h1>🎪 地域イベント</h1>"+
   '<p class="lead">鹿児島市・日置市・串木野・川内周辺のイベント情報。お客さんとの会話の種にどうぞ。日程は公式サイトで確認してください。</p>'+
+  '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printEvents()">🖨️ 地域イベントを印刷</button></div>'+
   '<div class="comment">💬 今月の会話の種：'+esc(SEASON_EVENTS[month-1][3])+"（"+esc(SEASON_EVENTS[month-1][1])+"）</div>"+
   '<h2>🔗 公式観光サイト</h2><div class="grid g2">'+
   OFFICIAL_LINKS.map(function(l){
@@ -4550,7 +4617,7 @@ function printKarte(){
       :"<p>履歴はまだありません。</p>")+
     "<p><b>入金済み合計 "+yen(paid)+"</b>"+(unpaid?" ／ <b>未請求 "+yen(unpaid)+"</b>":"")+"</p>"+
     "<p style='margin-top:20px'>ありがとうございました。次回もお気軽にご相談ください。</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 /* ---- 次回案内の自動リスト ---- */
 function guideList(){
@@ -5216,7 +5283,7 @@ function printMonthlyReport(){
     }).join(" ／ ")+"</p>":"<p>登録イベントはありません。</p>")+
     "<p><b>ひとこと：</b>"+(sales?"今月は "+yen(sales)+" の入金でした。未収 "+unpaid.length+
       " 件の回収と、車検案内の電話を続けましょう。":"今月の入金はまだありません。終わった車のお会計から進めましょう。")+"</p>";
-  $("printOverlay").classList.add("on");
+  finishPrint();
 }
 function yearlyHtml(){
   var y=String(reportYear);
@@ -5607,6 +5674,7 @@ function homeStripHtml(){
     return j.estimateExpiry&&!j.paid&&j.estimateExpiry<todayStr();
   }).length;
   return '<div class="card home-strip">'+
+    '<span><button class="btn small orange" onclick="printToday()">🖨️ 今日の仕事を印刷</button></span>'+
     '<span>📞 <b>今月案内すべき人 '+guide+'人</b> <button class="btn small" onclick="go(\'inspection\')">案内リスト</button></span>'+
     '<span>🚦 空きピット <b>'+pit.freePit+" / "+pit.pits+"</b> ／ 今日あと <b>"+pit.todayLeft+"台</b></span>"+
     (delayed?'<span style="color:var(--red);font-weight:900">⚠️ 入荷遅れ '+delayed+'件 <button class="btn small" onclick="go(\'parts\')">部品を見る</button></span>':"")+
@@ -5695,6 +5763,287 @@ renderHelp=function(){
     "</ul></div>"+backupGuideHtml());
 };
 ensureV4();
+</script>
+
+<script>
+/* ================= A4印刷 共通仕上げ・追加の紙 ================= */
+var PRINT_LANDSCAPE=["作業ボード","予約カレンダー","顧客・車両台帳","連絡先一覧","伝票一覧"];
+function finishPrint(landscape){
+  var paper=$("printPaper");
+  var h2=paper.querySelector("h2");
+  var title=h2?h2.textContent.replace(/\s+/g,""):"";
+  if(landscape===undefined)
+    landscape=PRINT_LANDSCAPE.some(function(k){return title.indexOf(k)>=0});
+  paper.classList.toggle("land",!!landscape);
+  var orient=$("printOrient");
+  if(orient)orient.textContent=landscape?"A4横":"A4縦";
+  paper.querySelectorAll("table").forEach(function(tb){
+    if(!tb.tHead&&tb.rows.length&&tb.rows[0].querySelector("th")){
+      var th=tb.createTHead(); th.appendChild(tb.rows[0]);
+    }
+  });
+  if(!paper.querySelector(".print-head")){
+    var st=state.settings;
+    var head=document.createElement("div"); head.className="print-head";
+    head.innerHTML="<span><b>"+esc(st.shop)+"</b>"+
+      (st.shopAddr?"　"+esc(st.shopAddr):"")+(st.shopTel?"　TEL "+esc(st.shopTel):"")+"</span>"+
+      "<span>発行日："+fmtDateY(todayStr())+"</span>";
+    paper.insertBefore(head,paper.firstChild);
+    var foot=document.createElement("div"); foot.className="print-foot";
+    foot.innerHTML="<span>"+esc(st.shop)+(st.shopTel?"　TEL "+esc(st.shopTel):"")+"</span>"+
+      "<span>"+fmtDateY(todayStr())+" 発行</span>";
+    paper.appendChild(foot);
+  }
+  $("printOverlay").classList.add("on");
+  $("printOverlay").scrollTop=0;
+}
+function openPrint(html,landscape){ $("printPaper").innerHTML=html; finishPrint(landscape); }
+function checkCell(){ return "<td style='text-align:center;font-size:19px;width:64px'>☐</td>"; }
+function remainText(d){ return d===null?"—":d<0?"<b>期限切れ "+(-d)+"日</b>":d===0?"<b>今日まで</b>":"あと"+d+"日"; }
+
+/* ---- 伝票一覧（A4横） ---- */
+function printJobsList(){
+  var list=state.jobs.slice().sort(function(a,b){
+    var rank={"受付":0,"作業中":1,"部品待ち":2,"完了":3,"納車済み":4};
+    return (rank[a.status]-rank[b.status])||(a.date<b.date?1:-1);
+  }).slice(0,60);
+  openPrint("<h2>伝票一覧</h2><p>預かっている車を先に並べています（直近"+list.length+"件）。</p>"+
+    (list.length?"<table><tr><th>伝票番号</th><th>受付日</th><th>お客さん</th><th>車・ナンバー</th><th>作業</th><th>状態</th><th>約束</th><th class='r'>合計（税込み）</th><th>入金</th></tr>"+
+      list.map(function(j){return "<tr><td>"+esc(j.no||"")+"</td><td>"+fmtDate(j.date)+"</td><td><b>"+esc(j.customer)+"</b>"+
+        (j.phone?"<br>"+esc(j.phone):"")+"</td><td>"+esc(j.car||"")+(j.plate?"<br>"+esc(j.plate):"")+"</td><td>"+
+        esc((j.menus||[]).join("・")||"作業")+"</td><td><b>"+esc(j.status)+"</b></td><td>"+fmtDate(j.dueDate)+
+        "</td><td class='r'>"+yen(jobTotals(j).total)+"</td><td>"+(j.paid?"入金済み":isUnpaid(j)?"<b>未請求</b>":"—")+"</td></tr>"}).join("")+"</table>"
+      :"<p>伝票はまだありません。</p>"),true);
+}
+
+/* ---- 顧客・車両台帳（A4横） ---- */
+function printLedger(){
+  var list=state.vehicles.slice().sort(function(a,b){
+    var da=daysUntil(a.inspection),db=daysUntil(b.inspection);
+    if(da===null)return 1; if(db===null)return -1; return da-db;
+  });
+  var noVehicle={};
+  state.jobs.forEach(function(j){
+    if(!state.vehicles.some(function(v){return v.customer===j.customer}))noVehicle[j.customer]=j.phone||noVehicle[j.customer]||"";
+  });
+  var extra=Object.keys(noVehicle);
+  openPrint("<h2>顧客・車両台帳</h2><p>車検満了日が近い順。全"+list.length+"台。</p>"+
+    (list.length?"<table><tr><th>お客さん</th><th>電話</th><th>地区</th><th>車・ナンバー</th><th>車検満了日</th><th>残り</th><th>次のオイル目安</th><th>リコール</th></tr>"+
+      list.map(function(v){var d=daysUntil(v.inspection);
+        return "<tr><td><b>"+esc(v.customer)+"</b></td><td style='white-space:nowrap'>"+esc(v.phone||"—")+"</td><td>"+
+        esc(normalizeArea(v.area||areaOfCustomer(v.customer)))+"</td><td>"+esc(v.car||"")+(v.plate?"<br>"+esc(v.plate):"")+
+        "</td><td>"+(v.inspection?fmtDateY(v.inspection):"未登録")+"</td><td>"+remainText(d)+"</td><td>"+
+        (v.oilDue?fmtDateY(v.oilDue):"—")+"</td><td>"+esc(v.recallStatus||"未確認")+"</td></tr>"}).join("")+"</table>"
+      :"<p>台帳に車がまだありません。</p>")+
+    (extra.length?"<h3>車の登録がないお客さん（伝票のみ）</h3><p>"+
+      extra.map(function(n){return esc(n)+(noVehicle[n]?"（"+esc(noVehicle[n])+"）":"")}).join(" ／ ")+"</p>":""),true);
+}
+
+/* ---- 車検間近リスト ---- */
+function printInspectionList(){
+  var list=state.vehicles.filter(function(v){return v.inspection})
+    .sort(function(a,b){return daysUntil(a.inspection)-daysUntil(b.inspection)});
+  var soon=list.filter(function(v){return daysUntil(v.inspection)<=90});
+  var later=list.filter(function(v){return daysUntil(v.inspection)>90});
+  function rows(arr){return arr.map(function(v){var d=daysUntil(v.inspection);
+    return "<tr>"+checkCell()+"<td><b>"+esc(v.customer)+"</b>"+(v.phone?"<br>"+esc(v.phone):"")+"</td><td>"+
+      esc(v.car||"")+(v.plate?"<br>"+esc(v.plate):"")+"</td><td>"+fmtDateY(v.inspection)+"</td><td>"+remainText(d)+"</td><td>"+
+      esc(v.contactMemo||"")+(v.contacted?"<br>最後の電話："+fmtDate(v.contacted):"")+"</td></tr>"}).join("")}
+  var head="<table><tr><th>電話したら✓</th><th>お客さん</th><th>車・ナンバー</th><th>車検満了日</th><th>残り</th><th>電話メモ</th></tr>";
+  openPrint("<h2>車検間近リスト</h2><p>期限切れ・90日以内が先です。電話したら左の☐に✓を付けてください。</p>"+
+    "<h3>まず電話する人（期限切れ〜90日以内・"+soon.length+"台）</h3>"+
+    (soon.length?head+rows(soon)+"</table>":"<p>いません。安心です。</p>")+
+    (later.length?"<h3>その先の車検（"+later.length+"台）</h3>"+head+rows(later)+"</table>":""),false);
+}
+
+/* ---- 次回案内リスト ---- */
+function printGuideList(){
+  var list=guideList();
+  openPrint("<h2>次回案内リスト</h2><p>今月案内すべき人 "+list.length+"人。電話したら左の☐に✓を付けてください。</p>"+
+    (list.length?"<table><tr><th>電話したら✓</th><th>お客さん</th><th>車・ナンバー</th><th>案内の理由</th><th>最後の電話</th></tr>"+
+      list.map(function(g){var v=g.v;
+        return "<tr>"+checkCell()+"<td><b>"+esc(v.customer)+"</b>"+(v.phone?"<br>"+esc(v.phone):"")+"</td><td>"+
+        esc(v.car||"")+(v.plate?"<br>"+esc(v.plate):"")+"</td><td>"+
+        g.reasons.map(function(r){return esc(r.label.replace(/^[^\s]+\s/,""))}).join("<br>")+"</td><td>"+
+        (v.contacted?fmtDateY(v.contacted):"—")+"</td></tr>"}).join("")+"</table>"
+      :"<p>今月案内すべき人はいません。安心です。</p>"),false);
+}
+
+/* ---- 未収リスト ---- */
+function printUnpaidList(){
+  var list=state.jobs.filter(isUnpaid).sort(function(a,b){return a.date<b.date?-1:1});
+  var sum=list.reduce(function(a,j){return a+jobTotals(j).total},0);
+  openPrint("<h2>未収リスト</h2><p>完了・納車済みで、まだ入金が済んでいない伝票。古い順です。"+
+    "合計 <b>"+yen(sum)+"</b>（"+list.length+"件）。入金したら左の☐に✓を付けてください。</p>"+
+    (list.length?"<table><tr><th>入金したら✓</th><th>伝票番号・受付日</th><th>お客さん</th><th>車・作業</th><th>経過</th><th class='r'>金額（税込み）</th></tr>"+
+      list.map(function(j){var age=-daysUntil(j.date);
+        return "<tr>"+checkCell()+"<td>"+esc(j.no||"")+"<br>"+fmtDateY(j.date)+"</td><td><b>"+esc(j.customer)+"</b>"+
+        (j.phone?"<br>"+esc(j.phone):"")+"</td><td>"+esc(j.car||"")+"<br>"+esc((j.menus||[]).join("・")||"作業")+
+        "</td><td>"+(age>=61?"<b>"+age+"日</b>":age+"日")+"</td><td class='r'><b>"+yen(jobTotals(j).total)+"</b></td></tr>"}).join("")+
+      "<tr><td colspan='5' class='r'><b>合計</b></td><td class='r'><b>"+yen(sum)+"</b></td></tr></table>"+
+      "<p>※61日以上たったものは、早めに声かけを。「見積・連絡」に支払いお願い文があります。</p>"
+      :"<p>未収はありません。すばらしい！</p>"),false);
+}
+
+/* ---- 作業ボード（A4横） ---- */
+function printBoard(){
+  var cols=["受付","作業中","部品待ち","完了"];
+  function card(j){
+    return "<div class='board-card'><b>"+esc(j.customer)+"</b> "+esc(j.car||"")+
+      (j.plate?"<br>"+esc(j.plate):"")+"<br>"+esc((j.menus||[]).join("・")||"作業")+
+      (j.dueDate?"<br>約束："+fmtDate(j.dueDate):"")+
+      (isUnpaid(j)?"<br><b>未請求 "+yen(jobTotals(j).total)+"</b>":"")+"</div>";
+  }
+  var delivered=state.jobs.filter(function(j){return j.status==="納車済み"}).slice(0,8);
+  openPrint("<h2>作業ボード</h2><p>"+fmtDateY(todayStr())+" 時点の工場の流れです。</p>"+
+    "<table class='board-table'><tr>"+cols.map(function(st){
+      var n=state.jobs.filter(function(j){return j.status===st}).length;
+      return "<th>"+st+"（"+n+"台）</th>"}).join("")+"</tr><tr>"+
+    cols.map(function(st){
+      var list=state.jobs.filter(function(j){return j.status===st});
+      return "<td>"+(list.length?list.map(card).join(""):"なし")+"</td>"}).join("")+"</tr></table>"+
+    (delivered.length?"<h3>納車済み（直近）</h3><p>"+
+      delivered.map(function(j){return esc(j.customer)+"（"+esc(j.car||"")+"）"}).join(" ／ ")+"</p>":""),true);
+}
+
+/* ---- 予約カレンダー（A4横） ---- */
+function printMonthCalendar(){
+  var t=todayStr(), base=new Date(); base.setDate(1); base.setMonth(base.getMonth()+calOffset);
+  var year=base.getFullYear(), month=base.getMonth(), cells=[];
+  if(calMode==="month"){
+    var first=new Date(year,month,1), start=addDays(dstr(first),-first.getDay());
+    for(var i=0;i<42;i++)cells.push(addDays(start,i));
+  }else{
+    var now=new Date(), sunday=addDays(t,-now.getDay()+calOffset*7);
+    for(var i2=0;i2<7;i2++)cells.push(addDays(sunday,i2));
+  }
+  var title=calMode==="month"?year+"年"+(month+1)+"月":"今週の予約";
+  var html="<h2>予約カレンダー</h2><p><b style='font-size:19px'>"+title+"</b>　太枠が今日です。書き込み用にどうぞ。</p>"+
+    "<table class='cal-table'><tr>"+YOUBI.map(function(y){return "<th>"+y+"</th>"}).join("")+"</tr>";
+  for(var r=0;r<cells.length/7;r++){
+    html+="<tr>"+cells.slice(r*7,r*7+7).map(function(date){
+      var d=new Date(date+"T00:00:00"), res=reservationsOn(date);
+      var due=state.jobs.filter(function(j){return j.dueDate===date&&j.status!=="納車済み"});
+      var insp=state.vehicles.filter(function(v){return v.inspection===date});
+      var other=calMode==="month"&&d.getMonth()!==month;
+      return "<td class='"+(other?"other":"")+(date===t?" today":"")+"'><span class='d'>"+
+        (d.getMonth()!==month?(d.getMonth()+1)+"/":"")+d.getDate()+"</span>"+
+        res.map(function(x){return "<br>"+esc(x.time||"")+" "+esc(x.customer.replace(/（見本）$/,""))+"（"+esc(x.type)+"）"}).join("")+
+        due.map(function(j){return "<br>約束："+esc(j.customer)}).join("")+
+        insp.map(function(v){return "<br><b>車検満了："+esc(v.customer)+"</b>"}).join("")+"</td>";
+    }).join("")+"</tr>";
+  }
+  openPrint(html+"</table>",true);
+}
+
+/* ---- 地域イベント ---- */
+function printEvents(){
+  if(!Array.isArray(state.localEvents))state.localEvents=[];
+  var upcoming=state.localEvents.filter(function(e){return e.date>=todayStr()})
+    .sort(function(a,b){return a.date<b.date?-1:1});
+  var month=new Date().getMonth()+1;
+  openPrint("<h2>地域イベント</h2><p>鹿児島市・日置市・串木野・川内周辺。お客さんとの会話の種にどうぞ。日程は公式サイトで確認してください。</p>"+
+    "<h3>登録したイベント（今後・"+upcoming.length+"件）</h3>"+
+    (upcoming.length?"<table><tr><th>日付</th><th>イベント</th><th>地区・場所</th><th>メモ・会話の種</th></tr>"+
+      upcoming.map(function(e){return "<tr><td>"+fmtDateY(e.date)+"</td><td><b>"+esc(e.title)+"</b></td><td>"+
+        esc(normalizeArea(e.area))+(e.place?"<br>"+esc(e.place):"")+"</td><td>"+esc(e.memo||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>登録したイベントはまだありません。</p>")+
+    "<h3>季節の定番イベント年間カレンダー</h3>"+
+    "<table><tr><th>月</th><th>イベント</th><th>内容</th><th>会話の種</th></tr>"+
+    SEASON_EVENTS.map(function(ev){
+      return "<tr><td>"+(ev[0]===month?"<b>"+ev[0]+"月（今月）</b>":ev[0]+"月")+"</td><td><b>"+esc(ev[1])+"</b></td><td>"+
+        esc(ev[2])+"</td><td>"+esc(ev[3])+"</td></tr>"}).join("")+"</table>",false);
+}
+
+/* ---- 使い方ガイド（はじめかた） ---- */
+function printGuide(){
+  var steps=[
+    ["1","車が来たら「🚙 車が来た（受付）」","3つの質問（誰の車？どの車？何をする？）に答えるだけ。前に来た人は名前を押すだけです。"],
+    ["2","作業を始めたら「作業中」を押す","伝票の下のボタン1回で状態が変わります。部品待ち・完了も同じです。"],
+    ["3","終わったら「🧾 お会計」","部品代と工賃を入れると税込み合計が自動計算。見積書・請求書・領収書も印刷できます。"],
+    ["4","お金をもらったら「入金済み」","売上に自動で入ります。もらっていない分は「未請求」として残るので忘れません。"],
+    ["5","車検が近い人へ電話","「車検・定期」に近い順で並びます。電話したら「📞 電話した」を押してください。"],
+    ["6","間違えたら「↩ ひとつ戻す」","画面の右上にあります。消してしまっても、直前の操作は戻せます。"]
+  ];
+  openPrint("<h2>使い方ガイド</h2><p>整備工場ノートのはじめかた。この紙をパソコンのそばに置いておくと安心です。</p>"+
+    steps.map(function(x){
+      return "<p style='font-size:17px;margin:14px 0 2px'><b>"+x[0]+"．"+esc(x[1])+"</b></p><p style='margin:0 0 0 26px'>"+esc(x[2])+"</p>"}).join("")+
+    "<h3>紙に印刷したいとき</h3>"+
+    "<p>各画面の右下にあるオレンジ色の「🖨️ 印刷」ボタンを押すと、紙の見本が出ます。"+
+    "「この紙を印刷する」ボタン、またはキーボードの <b>Ctrl + P</b>（Macは ⌘ + P）で印刷できます。"+
+    "プリンターの設定は「A4」「倍率100％（実際のサイズ）」がおすすめです。"+
+    "請求書・領収書・点検シート・整備カルテ・台帳・車検リストなど、A4に収まるように作ってあります。白黒印刷でも大丈夫です。</p>"+
+    "<h3>大事な約束ごと</h3>"+
+    "<p>・入力したものは、このパソコンのブラウザの中に自動で保存されます（保存ボタンはありません）。<br>"+
+    "・パソコンが壊れると消えるので、「❓ 使い方」の下にある「💾 全部書き出す」を週に1回やって、USBメモリなどに取っておいてください。<br>"+
+    "・見本のデータは、画面の上の紫の帯のボタンで全部消えます。自分で入れたものは残ります。</p>"+
+    "<h3>困ったとき</h3>"+
+    "<p>「❓ 使い方」画面で、困りごとのボタンを押すか、名前・ナンバーの一部を入れて探せます。</p>",false);
+}
+
+/* ---- リコール・代車の一覧 ---- */
+function printRecallList(){
+  var list=state.vehicles.slice().sort(function(a,b){
+    var rank={"対象あり未改修":0,"未確認":1,"対象なし":2,"改修済み":3};
+    return (rank[a.recallStatus]==null?1:rank[a.recallStatus])-(rank[b.recallStatus]==null?1:rank[b.recallStatus]);
+  });
+  openPrint("<h2>リコール確認リスト</h2><p>「対象あり未改修」が先です。確認したら左の☐に✓を付けてください。</p>"+
+    (list.length?"<table><tr><th>確認したら✓</th><th>お客さん</th><th>車・ナンバー</th><th>状態</th><th>メモ</th></tr>"+
+      list.map(function(v){return "<tr>"+checkCell()+"<td><b>"+esc(v.customer)+"</b>"+(v.phone?"<br>"+esc(v.phone):"")+
+        "</td><td>"+esc(v.car||"")+(v.plate?"<br>"+esc(v.plate):"")+"</td><td>"+
+        (v.recallStatus==="対象あり未改修"?"<b>対象あり未改修</b>":esc(v.recallStatus||"未確認"))+"</td><td>"+
+        esc(v.recallNote||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>台帳に車がまだありません。</p>"),false);
+}
+function printLoanerList(){
+  var list=state.loaners||[];
+  openPrint("<h2>代車・預かり一覧</h2>"+
+    (list.length?"<table><tr><th>車</th><th>状態</th><th>貸出先</th><th>返却予定</th><th>メモ</th></tr>"+
+      list.map(function(l){return "<tr><td><b>"+esc(l.car)+"</b></td><td>"+esc(l.status||"")+"</td><td>"+
+        esc(l.to||"—")+"</td><td>"+(l.dueDate?fmtDateY(l.dueDate):"—")+"</td><td>"+esc(l.note||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>代車はまだ登録されていません。</p>"),false);
+}
+function printBillingDoc(){
+  if(!billingJob()){toast("先にお会計で伝票を選んでください",false);return;}
+  printDoc("請求書");
+}
+function printEstimateDoc(){
+  if(!billingJob()){toast("先にお会計で伝票を選んでください",false);return;}
+  printDoc("見積書");
+}
+
+/* ---- 画面ごとの印刷ボタン（右下） ---- */
+var PRINT_MAP={
+  home:["今日の仕事を印刷",function(){printToday()}],
+  board:["作業ボードを印刷",function(){printBoard()}],
+  jobs:["伝票一覧を印刷",function(){printJobsList()}],
+  billing:["請求書を印刷",function(){printBillingDoc()}],
+  customers:["台帳を印刷",function(){printLedger()}],
+  inspection:["車検間近リストを印刷",function(){printInspectionList()}],
+  check:["点検シートを印刷",function(){printCheckSheet()}],
+  recall:["リコール確認リストを印刷",function(){printRecallList()}],
+  care:["次回案内リストを印刷",function(){printGuideList()}],
+  parts:["発注リストを印刷",function(){printOrderList()}],
+  calendar:["カレンダーを印刷",function(){printMonthCalendar()}],
+  loaner:["代車一覧を印刷",function(){printLoanerList()}],
+  estimate:["見積書を印刷",function(){printEstimateDoc()}],
+  sales:["未収リストを印刷",function(){printUnpaidList()}],
+  biz:["月次レポートを印刷",function(){printMonthlyReport()}],
+  shop:["緊急連絡先カードを印刷",function(){printEmergencyCard()}],
+  events:["地域イベントを印刷",function(){printEvents()}],
+  contacts:["連絡先一覧を印刷",function(){printContacts()}],
+  help:["使い方ガイドを印刷",function(){printGuide()}]
+};
+function updatePrintFab(){
+  var fab=$("printFab"); if(!fab)return;
+  var m=PRINT_MAP[currentView];
+  fab.style.display=m?"":"none";
+  if(m)fab.textContent="🖨️ "+m[0];
+}
+function printCurrentView(){
+  var m=PRINT_MAP[currentView];
+  if(m)m[1]();
+}
 </script>
 
 <script>
