@@ -430,7 +430,7 @@ kbd{background:var(--card2);border:1.5px solid var(--line);border-bottom-width:3
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><span class="wrench">🔧</span> 整備工場ノート<small id="todayLabel"></small></div>
+    <div class="brand"><span class="wrench">🔧</span> 整備工場ノート <span class="pill blue">スズキ販売代理店</span><small id="todayLabel"></small></div>
     <div class="top-actions">
       <span class="saved" id="savedLabel"></span>
       <button class="btn small" id="navToggle" onclick="toggleNav()">☰ メニュー</button>
@@ -480,6 +480,8 @@ kbd{background:var(--card2);border:1.5px solid var(--line);border-bottom-width:3
   <section class="view" id="view-check"></section>
   <!-- タイヤ・寿命 -->
   <section class="view" id="view-care"></section>
+  <!-- スズキ新車販売 -->
+  <section class="view" id="view-suzuki"></section>
   <!-- 故障診断・適合 -->
   <section class="view" id="view-diag"></section>
   <!-- 経営メモ -->
@@ -548,7 +550,15 @@ var PART_PRESETS = [
   ["ワイパーゴム",800],["エアフィルター",2500],["タイヤ（1本）",9000],["クーラント",2000],
   ["ブレーキフルード",1500],["スパークプラグ",1800]
 ];
-var CAR_SUGGEST = ["軽トラ","軽バン","ワゴンR","タント","N-BOX","ムーヴ","アルト","ミラ","ハイゼット","キャリイ","プリウス","アクア","フィット","フリード","セレナ","ノート","デイズ","ルークス","ジムニー","ハスラー","サクシード","プロボックス","ハイエース","キャラバン"];
+var SUZUKI_KEI = ["アルト","アルトラパン","ワゴンR","ワゴンRスマイル","ハスラー","スペーシア","スペーシアギア","エブリイ","エブリイワゴン","キャリイ","スーパーキャリイ","ジムニー"];
+var SUZUKI_NORMAL = ["スイフト","ソリオ","クロスビー","フロンクス","ジムニーシエラ","ジムニーノマド","ランディ","eビターラ","eエブリイ"];
+var SUZUKI_MODELS = SUZUKI_KEI.concat(SUZUKI_NORMAL);
+var CAR_SUGGEST = SUZUKI_MODELS.concat(["軽トラ","軽バン","タント","N-BOX","ムーヴ","ミラ","ハイゼット","プリウス","アクア","フィット","フリード","セレナ","ノート","デイズ","ルークス","サクシード","プロボックス","ハイエース","キャラバン"]);
+function isSuzukiCar(car){ car=String(car||""); return SUZUKI_MODELS.some(function(m){return car.indexOf(m)>=0}); }
+function suzukiModelOptions(sel){
+  function opts(list){return list.map(function(m){return '<option'+(sel===m?" selected":"")+">"+esc(m)+"</option>"}).join("")}
+  return '<optgroup label="スズキ 軽自動車">'+opts(SUZUKI_KEI)+'</optgroup><optgroup label="スズキ 普通車・その他">'+opts(SUZUKI_NORMAL)+"</optgroup>";
+}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -581,24 +591,24 @@ function mkJob(o){
 function seedSample(){
   var s=emptyState(), t=todayStr();
   s.jobs=[
-    mkJob({sample:true,date:t,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",menus:["オイル交換"],symptom:"ついでにタイヤの空気も見てほしい",status:"作業中",dueDate:t}),
+    mkJob({sample:true,date:t,customer:"山田さん（見本）",phone:"090-0000-1111",car:"キャリイ",plate:"〇〇 480 あ 12-34",mileage:"86,420",menus:["オイル交換"],symptom:"ついでにタイヤの空気も見てほしい",status:"作業中",dueDate:t}),
     mkJob({sample:true,date:t,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",menus:["車検"],symptom:"車検。代車を貸し出し中",status:"受付",dueDate:addDays(t,2)}),
-    mkJob({sample:true,date:addDays(t,-1),customer:"鈴木さん（見本）",phone:"090-0000-3333",car:"プリウス",plate:"〇〇 300 う 90-12",mileage:"121,800",menus:["ブレーキ","異音・点検"],symptom:"ブレーキを踏むとキーキー鳴る",status:"部品待ち",dueDate:addDays(t,1),note:"ブレーキパッド注文済み。明日の午前中に届く予定"}),
-    mkJob({sample:true,date:addDays(t,-2),customer:"高橋さん（見本）",phone:"090-0000-4444",car:"タント",plate:"〇〇 580 え 34-56",mileage:"68,050",menus:["バッテリー"],symptom:"朝、エンジンのかかりが悪い",status:"完了",dueDate:t,
+    mkJob({sample:true,date:addDays(t,-1),customer:"鈴木さん（見本）",phone:"090-0000-3333",car:"スイフト",plate:"〇〇 300 う 90-12",mileage:"121,800",menus:["ブレーキ","異音・点検"],symptom:"ブレーキを踏むとキーキー鳴る",status:"部品待ち",dueDate:addDays(t,1),note:"ブレーキパッド注文済み。明日の午前中に届く予定"}),
+    mkJob({sample:true,date:addDays(t,-2),customer:"高橋さん（見本）",phone:"090-0000-4444",car:"スペーシア",plate:"〇〇 580 え 34-56",mileage:"68,050",menus:["バッテリー"],symptom:"朝、エンジンのかかりが悪い",status:"完了",dueDate:t,
       items:[{name:"バッテリー",kind:"部品",qty:1,price:12800},{name:"バッテリー交換の工賃",kind:"工賃",qty:1,price:1500}]}),
-    mkJob({sample:true,date:addDays(t,-3),customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",menus:["タイヤ交換"],symptom:"スタッドレスに交換。夏タイヤは預かり",status:"納車済み",paid:false,dueDate:addDays(t,-3)}),
-    mkJob({sample:true,date:addDays(t,-5),customer:"伊藤さん（見本）",phone:"090-0000-6666",car:"ハイゼット",plate:"〇〇 480 か 11-22",mileage:"142,300",menus:["車検"],symptom:"車検一式",status:"納車済み",paid:true,paidDate:addDays(t,-4),payMethod:"現金",
+    mkJob({sample:true,date:addDays(t,-3),customer:"田中さん（見本）",phone:"090-0000-5555",car:"ハスラー",plate:"〇〇 580 お 78-90",mileage:"39,900",menus:["タイヤ交換"],symptom:"スタッドレスに交換。夏タイヤは預かり",status:"納車済み",paid:false,dueDate:addDays(t,-3)}),
+    mkJob({sample:true,date:addDays(t,-5),customer:"伊藤さん（見本）",phone:"090-0000-6666",car:"エブリイ",plate:"〇〇 480 か 11-22",mileage:"142,300",menus:["車検"],symptom:"車検一式",status:"納車済み",paid:true,paidDate:addDays(t,-4),payMethod:"現金",
       items:[{name:"車検整備一式",kind:"工賃",qty:1,price:25000},{name:"エンジンオイル（3L）",kind:"部品",qty:3,price:800},{name:"オイルフィルター",kind:"部品",qty:1,price:1200},{name:"ブレーキフルード",kind:"部品",qty:1,price:1500}]}),
-    mkJob({sample:true,date:addDays(t,-6),customer:"渡辺さん（見本）",phone:"090-0000-7777",car:"アクア",plate:"〇〇 300 き 33-44",mileage:"74,120",menus:["オイル交換","電球・ワイパー"],symptom:"オイルとワイパーゴム",status:"納車済み",paid:true,paidDate:addDays(t,-6),payMethod:"現金",
+    mkJob({sample:true,date:addDays(t,-6),customer:"渡辺さん（見本）",phone:"090-0000-7777",car:"ソリオ",plate:"〇〇 300 き 33-44",mileage:"74,120",menus:["オイル交換","電球・ワイパー"],symptom:"オイルとワイパーゴム",status:"納車済み",paid:true,paidDate:addDays(t,-6),payMethod:"現金",
       items:[{name:"エンジンオイル（3.5L）",kind:"部品",qty:3.5,price:800},{name:"オイル交換の工賃",kind:"工賃",qty:1,price:1000},{name:"ワイパーゴム",kind:"部品",qty:2,price:800},{name:"ワイパー交換",kind:"工賃",qty:1,price:500}]}),
     mkJob({sample:true,date:addDays(t,-9),customer:"中村さん（見本）",phone:"090-0000-8888",car:"ジムニー",plate:"〇〇 580 く 55-66",mileage:"98,700",menus:["エアコン"],symptom:"エアコンが冷えない",status:"納車済み",paid:true,paidDate:addDays(t,-8),payMethod:"振込"})
   ];
   s.vehicles=[
-    {id:uid(),sample:true,customer:"山田さん（見本）",phone:"090-0000-1111",car:"軽トラ",plate:"〇〇 480 あ 12-34",mileage:"86,420",inspection:addDays(t,9),oilDue:addDays(t,150),tireDue:"",contactMemo:"",contacted:"",maker:"スズキ",modelType:"EBD-DA16T",vin:"DA16T-000000",recallStatus:"対象あり未改修",recallCheckedAt:addDays(t,-3),recallNote:"（見本）対象リコールあり。販売店で改修の予約が必要"},
+    {id:uid(),sample:true,customer:"山田さん（見本）",phone:"090-0000-1111",car:"キャリイ",plate:"〇〇 480 あ 12-34",mileage:"86,420",inspection:addDays(t,9),oilDue:addDays(t,150),tireDue:"",contactMemo:"",contacted:"",maker:"スズキ",modelType:"EBD-DA16T",vin:"DA16T-000000",recallStatus:"対象あり未改修",recallCheckedAt:addDays(t,-3),recallNote:"（見本）対象リコールあり。販売店で改修の予約が必要"},
     {id:uid(),sample:true,customer:"佐藤さん（見本）",phone:"090-0000-2222",car:"ワゴンR",plate:"〇〇 580 い 56-78",mileage:"52,310",inspection:addDays(t,24),oilDue:addDays(t,12),tireDue:"",contactMemo:"車検の予約済み",contacted:addDays(t,-2),maker:"スズキ",modelType:"DBA-MH34S",vin:"MH34S-000000",recallStatus:"対象なし",recallCheckedAt:addDays(t,-200),recallNote:""},
-    {id:uid(),sample:true,customer:"小林さん（見本）",phone:"090-0000-9999",car:"ムーヴ",plate:"〇〇 580 け 77-88",mileage:"110,240",inspection:addDays(t,47),oilDue:addDays(t,-5),tireDue:addDays(t,20),contactMemo:"",contacted:"",maker:"ダイハツ",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""},
-    {id:uid(),sample:true,customer:"加藤さん（見本）",phone:"090-0000-1010",car:"セレナ",plate:"〇〇 300 こ 99-00",mileage:"88,600",inspection:addDays(t,-4),oilDue:addDays(t,80),tireDue:"",contactMemo:"留守電に伝言済み",contacted:addDays(t,-1),maker:"日産",modelType:"",vin:"",recallStatus:"改修済み",recallCheckedAt:addDays(t,-30),recallNote:"（見本）改修済みを確認"},
-    {id:uid(),sample:true,customer:"田中さん（見本）",phone:"090-0000-5555",car:"N-BOX",plate:"〇〇 580 お 78-90",mileage:"39,900",inspection:addDays(t,210),oilDue:addDays(t,100),tireDue:"",contactMemo:"",contacted:"",maker:"ホンダ",modelType:"",vin:"",recallStatus:"対象なし",recallCheckedAt:addDays(t,-10),recallNote:""}
+    {id:uid(),sample:true,customer:"小林さん（見本）",phone:"090-0000-9999",car:"アルト",plate:"〇〇 580 け 77-88",mileage:"110,240",inspection:addDays(t,47),oilDue:addDays(t,-5),tireDue:addDays(t,20),contactMemo:"",contacted:"",maker:"スズキ",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""},
+    {id:uid(),sample:true,customer:"加藤さん（見本）",phone:"090-0000-1010",car:"クロスビー",plate:"〇〇 300 こ 99-00",mileage:"88,600",inspection:addDays(t,-4),oilDue:addDays(t,80),tireDue:"",contactMemo:"留守電に伝言済み",contacted:addDays(t,-1),maker:"スズキ",modelType:"",vin:"",recallStatus:"改修済み",recallCheckedAt:addDays(t,-30),recallNote:"（見本）改修済みを確認"},
+    {id:uid(),sample:true,customer:"田中さん（見本）",phone:"090-0000-5555",car:"ハスラー",plate:"〇〇 580 お 78-90",mileage:"39,900",inspection:addDays(t,210),oilDue:addDays(t,100),tireDue:"",contactMemo:"",contacted:"",maker:"スズキ",modelType:"",vin:"",recallStatus:"対象なし",recallCheckedAt:addDays(t,-10),recallNote:""}
   ];
   s.parts=[
     {id:uid(),sample:true,name:"エンジンオイル 5W-30（缶）",stock:6,unit:"缶",supplier:"〇〇部品商会",minStock:2},
@@ -608,12 +618,12 @@ function seedSample(){
     {id:uid(),sample:true,name:"ブレーキクリーナー",stock:0,unit:"本",supplier:"△△自動車部品",minStock:2}
   ];
   s.orders=[
-    {id:uid(),sample:true,date:addDays(t,-1),name:"ブレーキパッド（プリウス用）",qty:1,supplier:"〇〇部品商会",status:"注文済み",plate:"〇〇 300 う 90-12"},
+    {id:uid(),sample:true,date:addDays(t,-1),name:"ブレーキパッド（スイフト用）",qty:1,supplier:"〇〇部品商会",status:"注文済み",plate:"〇〇 300 う 90-12"},
     {id:uid(),sample:true,date:addDays(t,-3),name:"タイヤ 155/65R14 ×4",qty:4,supplier:"△△タイヤ",status:"届いた",plate:""}
   ];
   s.loaners=[
-    {id:uid(),sample:true,car:"代車 ミラ",plate:"〇〇 580 さ 10-10",to:"佐藤さん（見本）",phone:"090-0000-2222",outDate:t,dueDate:addDays(t,2),status:"貸出中"},
-    {id:uid(),sample:true,car:"代車 アルト",plate:"〇〇 580 し 20-20",to:"",phone:"",outDate:"",dueDate:"",status:"工場にある"}
+    {id:uid(),sample:true,car:"代車 アルト",plate:"〇〇 580 さ 10-10",to:"佐藤さん（見本）",phone:"090-0000-2222",outDate:t,dueDate:addDays(t,2),status:"貸出中"},
+    {id:uid(),sample:true,car:"代車 ワゴンR",plate:"〇〇 580 し 20-20",to:"",phone:"",outDate:"",dueDate:"",status:"工場にある"}
   ];
   return s;
 }
@@ -685,7 +695,10 @@ function hasSample(){
     (state.reservations||[]).some(function(x){return x.sample})||
     (state.priceRevisions||[]).some(function(x){return x.sample})||
     (state.phraseDict||[]).some(function(x){return x.sample})||
-    (state.localEvents||[]).some(function(x){return x.sample});
+    (state.localEvents||[]).some(function(x){return x.sample})||
+    (state.newCarQuotes||[]).some(function(x){return x.sample})||
+    (state.testDrives||[]).some(function(x){return x.sample})||
+    (state.deliveryMemos||[]).some(function(x){return x.sample});
 }
 function upsertVehicle(customer,phone,car,plate,mileage){
   if(!customer&&!plate)return;
@@ -693,7 +706,7 @@ function upsertVehicle(customer,phone,car,plate,mileage){
         state.vehicles.filter(function(x){return x.customer===customer&&x.car===car})[0];
   if(v){ if(phone)v.phone=phone; if(car)v.car=car; if(plate)v.plate=plate; if(mileage)v.mileage=mileage; }
   else state.vehicles.push({id:uid(),customer:customer,phone:phone||"",car:car||"",plate:plate||"",
-    mileage:mileage||"",inspection:"",oilDue:"",tireDue:"",contactMemo:"",contacted:"",maker:"",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""});
+    mileage:mileage||"",inspection:"",oilDue:"",tireDue:"",contactMemo:"",contacted:"",maker:isSuzukiCar(car)?"スズキ":"",modelType:"",vin:"",recallStatus:"未確認",recallCheckedAt:"",recallNote:""});
 }
 function knownCustomers(){
   var map={};
@@ -716,7 +729,7 @@ var VIEWS=[
   ["customers","👥 顧客・車"],["inspection","🚗 車検・定期"],["check","✅ 点検シート"],
   ["recall","⚠️ リコール"],["care","🛞 タイヤ・寿命"],["parts","📦 部品・在庫"],
   ["calendar","📅 予約"],["loaner","🔑 代車"],["estimate","🧾 見積・連絡"],
-  ["diag","🩺 診断・適合"],["knowledge","🧠 ナレッジ"],["sales","💰 売上"],
+  ["suzuki","🚙 スズキ新車販売"],["diag","🩺 診断・適合"],["knowledge","🧠 ナレッジ"],["sales","💰 売上"],
   ["biz","📒 経営メモ"],["insurance","🛡 保険・中古車"],["shop","🏭 工場管理"],
   ["events","🎪 地域イベント"],["contacts","☎️ 連絡先"],["help","❓ 使い方"]
 ];
@@ -733,7 +746,9 @@ function badges(){
     (state.qualifications||[]).filter(function(q){var d=daysUntil(q.expiry);return d!==null&&d<=60}).length;
   return {inspection:insp,recall:state.vehicles.filter(function(v){return v.recallStatus==="対象あり未改修"}).length,billing:unpaid,parts:low+waiting,care:careWarn,shop:shopWarn,
     calendar:state.reservations?state.reservations.filter(function(r){return r.date===t}).length:0,
-    jobs:state.jobs.filter(function(j){return j.status!=="納車済み"}).length};
+    jobs:state.jobs.filter(function(j){return j.status!=="納車済み"}).length,
+    suzuki:(state.testDrives||[]).filter(function(x){return x.status==="予約"&&x.date>=t}).length+
+      (state.newCarQuotes||[]).filter(function(x){return x.status==="商談中"||x.status==="見積提示"}).length};
 }
 function renderNav(){
   var b=badges();
@@ -764,7 +779,7 @@ function renderSampleBanner(){
 function clearSample(){
   askConfirm("見本を消しますか？","「見本」と付いたお客さん・伝票・部品などを全部消します。自分で入れたものは残ります。",function(){
     snapshot();
-    ["jobs","vehicles","parts","orders","loaners","reservations","knowledge","checkSheets","consumables","fuelLogs","fitments","expenses","reviews","equipment","qualifications","wasteLogs","diary","insurers","accidents","appraisals","localEvents","priceRevisions","phraseDict","partAltMemos","phoneMemos"].forEach(function(k){
+    ["jobs","vehicles","parts","orders","loaners","reservations","knowledge","checkSheets","consumables","fuelLogs","fitments","expenses","reviews","equipment","qualifications","wasteLogs","diary","insurers","accidents","appraisals","localEvents","priceRevisions","phraseDict","partAltMemos","phoneMemos","newCarQuotes","testDrives","deliveryMemos"].forEach(function(k){
       if(state[k])state[k]=state[k].filter(function(x){return !x.sample});
     });
     save(); renderAll(); toast("見本を消しました。ここから本番です！",true);
@@ -812,7 +827,7 @@ function renderHome(){
   '<div class="comment">💬 ひとこと：'+esc(comment)+"</div>"+
   '<div class="row" style="margin-bottom:12px"><button class="btn orange" onclick="printUnpaidList()">🖨️ 未収リストを印刷</button>'+
   '<button class="btn" onclick="printMonthlyReport()">🖨️ 月次レポートを印刷</button></div>'+
-  dashboardExtra()+seasonalCard()+eventsTeaserHtml()+newYearBanner()+recallHomeBanner()+homeExtra()+
+  suzukiHomeHtml()+dashboardExtra()+seasonalCard()+eventsTeaserHtml()+newYearBanner()+recallHomeBanner()+homeExtra()+
   '<div class="grid g5">'+
     '<div class="stat"><div class="n">'+todayJobs.length+'</div><div class="l">今日の入庫</div></div>'+
     '<div class="stat'+(working.length?" warn":"")+'"><div class="n">'+working.length+'</div><div class="l">作業中・部品待ち</div></div>'+
@@ -1379,7 +1394,7 @@ function renderInspection(){
     '<div><label class="f">車検の満了日</label><input type="date" id="nvInspection"></div>'+
     '<div><label class="f">次のオイル交換の目安</label><input type="date" id="nvOil"></div>'+
     '<div><label class="f">メーカー（リコール確認用）</label><select id="nvMaker"><option value="">未選択</option>'+
-      RECALL_MAKERS.map(function(m){return '<option>'+esc(m.name)+"</option>"}).join("")+'<option>その他</option></select></div>'+
+      RECALL_MAKERS.map(function(m){return '<option'+(m.name==="スズキ"?" selected":"")+'>'+esc(m.name)+"</option>"}).join("")+'<option>その他</option></select></div>'+
     '<div><label class="f">型式（車検証）</label><input type="text" id="nvModelType" placeholder="例：DBA-MH34S"></div>'+
     '<div><label class="f">車台番号（車検証）</label><input type="text" id="nvVin" placeholder="例：MH34S-123456"></div>'+
   '</div><button class="btn primary" style="margin-top:14px;font-size:20px" onclick="addVehicle()">台帳に足す</button></div>';
@@ -1571,14 +1586,38 @@ function addLoaner(){
 </script>
 <script>
 /* ================= 連絡先（鹿児島） ================= */
-var CONTACT_CATS=["車検・登録","ディーラー","部品商","レッカー・保険","その他"];
+var CONTACT_CATS=["スズキ販売店","車検・登録","ディーラー","部品商","レッカー・保険","その他"];
 function mkContact(o){
   return {id:uid(),name:o.name,cat:o.cat||"その他",when:o.when||"",tel:o.tel||"",addr:o.addr||"",
     hours:o.hours||"",holiday:o.holiday||"",newYear:o.newYear||"",
-    closed:o.closed||[],nth:o.nth||[],nyStart:o.nyStart||"",nyEnd:o.nyEnd||"",nyConfirmed:!!o.nyConfirmed};
+    closed:o.closed||[],nth:o.nth||[],nthSkipMonths:o.nthSkipMonths||[],suzuki:!!o.suzuki,nyStart:o.nyStart||"",nyEnd:o.nyEnd||"",nyConfirmed:!!o.nyConfirmed};
+}
+function suzukiStore(name,tel,addr,when){
+  return mkContact({name:name,cat:"スズキ販売店",suzuki:true,
+    when:when||"スズキ車の新車・部品注文・修理・リコール改修の相談",tel:tel,addr:addr,
+    hours:"10:00–18:00（サービス受付 17:30まで）",
+    holiday:"毎週水曜・第2火曜（5・12・1月を除く）・GW・お盆・年末年始",
+    newYear:"年末年始休み（日程は要確認）",closed:[3],nth:["2-2"],nthSkipMonths:[5,12,1]});
+}
+function seedSuzukiContacts(){
+  return [
+    suzukiStore("スズキアリーナ鹿児島中央","099-285-0770","鹿児島市新栄町14-14"),
+    suzukiStore("スズキアリーナ伊敷","099-218-8228","鹿児島市伊敷8-6-1"),
+    suzukiStore("スズキアリーナ谷山","099-269-2975","鹿児島市卸本町7-4"),
+    suzukiStore("スズキアリーナ中山","099-283-9555","鹿児島市山田町727-1"),
+    suzukiStore("スズキアリーナ吉野","099-243-4556","鹿児島市川上町2041-1"),
+    mkContact({name:"スズキ自販鹿児島 特販課（法人営業）",cat:"スズキ販売店",suzuki:true,
+      when:"法人営業・社用車の相談",tel:"099-253-2525",addr:"鹿児島市新栄町14-14",
+      hours:"要確認",holiday:"土日休み",newYear:"要確認",closed:[0,6]}),
+    mkContact({name:"スズキ販売店 川内（店舗名・住所・電話 要確認）",cat:"スズキ販売店",suzuki:true,
+      when:"スズキ車の新車・部品・修理の相談（要確認）",tel:"",addr:"",
+      hours:"要確認",holiday:"要確認",newYear:"要確認"}),
+    suzukiStore("スズキ販売店 加世田中央","0993-52-0110","南さつま市加世田東本町43-5"),
+    suzukiStore("スズキ販売店 指宿中央","0993-25-4500","指宿市西方1451")
+  ];
 }
 function seedContacts(){
-  return [
+  return seedSuzukiContacts().concat([
     mkContact({name:"自動車不具合情報ホットライン（国土交通省）",cat:"車検・登録",when:"リコール・不具合の相談",
       tel:"0120-744-960",addr:"",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
     mkContact({name:"鹿児島運輸支局 谷山港庁舎",cat:"車検・登録",when:"普通車の車検・登録・名義変更",
@@ -1613,14 +1652,10 @@ function seedContacts(){
       tel:"099-267-6222",addr:"鹿児島市南栄5-10-23",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
     mkContact({name:"トヨタカローラ鹿児島",cat:"ディーラー",when:"トヨタ車の部品注文・修理の相談",
       tel:"",addr:"鹿児島市東郡元町15-18",hours:"要確認",holiday:"要確認",newYear:"要確認"}),
-    mkContact({name:"スズキ自販鹿児島",cat:"ディーラー",when:"スズキ車（軽）の部品注文・修理の相談",
-      tel:"",addr:"",hours:"ショールーム 10:00–18:00／サービス受付 10:00–17:30",
-      holiday:"毎週水曜・第2火曜（5・12・1月を除く）・GW・お盆休み",newYear:"年末年始休み（日程は要確認）",
-      closed:[3],nth:["2-2"]}),
     mkContact({name:"南九州マツダ",cat:"ディーラー",when:"マツダ車の部品注文・修理の相談",
       tel:"",addr:"",hours:"9:30–18:15",holiday:"火曜・第1/第3水曜休み",newYear:"要確認",
       closed:[2],nth:["1-3","3-3"]})
-  ];
+  ]);
 }
 function inMonthDayRange(md,start,end){
   if(!start||!end)return false;
@@ -1634,7 +1669,7 @@ function openStatus(c){
     return c.nyConfirmed?{label:"今日は休み",cls:"red"}:{label:"要確認（年末年始）",cls:"yellow"};
   }
   if((c.closed||[]).indexOf(wd)>=0)return {label:"今日は休み",cls:"red"};
-  if((c.nth||[]).indexOf(nth+"-"+wd)>=0)return {label:"今日は休み",cls:"red"};
+  if((c.nth||[]).indexOf(nth+"-"+wd)>=0&&(c.nthSkipMonths||[]).indexOf(now.getMonth()+1)<0)return {label:"今日は休み",cls:"red"};
   if(!(c.closed||[]).length&&!(c.nth||[]).length)return {label:"要確認",cls:"yellow"};
   return {label:"開いてる",cls:"green"};
 }
@@ -1678,7 +1713,7 @@ function renderContacts(){
   var cats=["全部"].concat(CONTACT_CATS);
   $("view-contacts").innerHTML=
   "<h1>☎️ 連絡先（鹿児島）</h1>"+
-  '<p class="lead">名前を押すと電話番号が大きく出ます。営業時間や休みは変わることがあるので、<b>行く前に電話で確認</b>してください。</p>'+
+  '<p class="lead">当店は<b>スズキ販売代理店</b>です。スズキ自販鹿児島の販売店を先に並べています。名前を押すと電話番号が大きく出ます。営業時間や休みは変わることがあるので、<b>行く前に電話で確認</b>してください。</p>'+
   '<div class="row"><input type="search" placeholder="🔍 名前・住所で探す" value="'+esc(contactSearch)+
   '" oninput="contactSearch=this.value;renderContactList()" style="flex:1;min-width:220px;font-size:20px">'+
   '<button class="btn primary" onclick="openContactForm(null)">➕ 連絡先を足す</button>'+
@@ -1703,12 +1738,12 @@ function renderContactList(){
     if(contactCat!=="全部"&&c.cat!==contactCat)return false;
     if(q&&(c.name+" "+c.addr+" "+c.when).toLowerCase().indexOf(q)<0)return false;
     return true;
-  });
+  }).sort(function(a,b){return (b.suzuki?1:0)-(a.suzuki?1:0)});
   $("contactList").innerHTML=list.length?'<div class="grid g2">'+list.map(function(c){
     var st=openStatus(c), open=contactOpenId===c.id;
     return '<div class="card"><button class="mini" style="border:none;background:none;padding:0" onclick="toggleContact(\''+c.id+'\')">'+
       '<span class="who" style="font-size:23px">'+esc(c.name)+'</span> <span class="pill '+st.cls+'">'+st.label+"</span>"+
-      '<br><span class="pill blue">'+esc(c.cat)+'</span> <span style="font-weight:800">👉 '+esc(c.when||"")+"</span>"+
+      '<br>'+(c.suzuki?'<span class="pill orange">スズキ販売店</span>':'<span class="pill blue">'+esc(c.cat)+'</span>')+' <span style="font-weight:800">👉 '+esc(c.when||"")+"</span>"+
       (c.addr?'<br><span class="muted">📍 '+esc(c.addr)+"</span>":"")+"</button>"+
       (open
         ?'<div style="text-align:center;margin:12px 0">'+
@@ -2179,9 +2214,9 @@ function ensureV2(){
     state.settings.v2seeded=true;
     var t=todayStr();
     state.reservations=[
-      {id:uid(),sample:true,date:t,time:"10:00",type:"車検予約",customer:"佐藤さん（見本）",car:"ワゴンR",note:"代車希望",loaner:"代車 ミラ"},
-      {id:uid(),sample:true,date:addDays(t,1),time:"09:30",type:"入庫予約",customer:"小林さん（見本）",car:"ムーヴ",note:"オイル交換＋タイヤ点検",loaner:""},
-      {id:uid(),sample:true,date:addDays(t,3),time:"14:00",type:"代車予約",customer:"山田さん（見本）",car:"軽トラ",note:"車検入庫に合わせて",loaner:"代車 アルト"}
+      {id:uid(),sample:true,date:t,time:"10:00",type:"車検予約",customer:"佐藤さん（見本）",car:"ワゴンR",note:"代車希望",loaner:"代車 ワゴンR"},
+      {id:uid(),sample:true,date:addDays(t,1),time:"09:30",type:"入庫予約",customer:"小林さん（見本）",car:"アルト",note:"オイル交換＋タイヤ点検",loaner:""},
+      {id:uid(),sample:true,date:addDays(t,3),time:"14:00",type:"代車予約",customer:"山田さん（見本）",car:"キャリイ",note:"車検入庫に合わせて",loaner:"代車 アルト"}
     ];
     state.knowledge=[
       {id:uid(),sample:true,kind:"リコール・整備情報",title:"（見本）メーカーからの整備情報メモ",body:"対象車種・年式・作業内容・部品番号をここに残すと、次に同じ車が来たときすぐ分かります。",date:t}
@@ -2544,6 +2579,8 @@ function messageTemplates(j){
    {title:"⚠️ リコールのご案内",text:name+"、いつもありがとうございます。"+shop+"です。"+(j.car||"お車")+"について、メーカーのリコール対象で、まだ改修がお済みでない可能性があることを確認しました。"+
      (v&&v.recallNote?"\n内容："+v.recallNote.replace(/^（見本）/,""):"")+
      "\nリコールの改修はメーカーの販売店で無料で受けられます。お手数ですが、販売店へのご予約をお願いいたします。予約の取り方でお困りの場合は、当店へお気軽にご相談ください。"},
+   {title:"🆓 愛車無料点検のご案内",text:name+"、いつもありがとうございます。"+shop+"（スズキ販売代理店）です。\n"+(j.car||"お車")+"の愛車無料点検を実施しています。タイヤ・バッテリー・ブレーキ・灯火類などを短時間で確認します。気になる音や違和感があれば、あわせてご相談ください。ご希望の日をお知らせください。代車もご用意できます。"},
+   {title:"🚙 スズキ車への買い替え提案",text:name+"、いつもありがとうございます。"+shop+"（スズキ販売代理店）です。\n"+(j.car||"お車")+"の車検・修理の時期に合わせて、スズキの新車（スペーシア／ハスラー／ワゴンRスマイルなど）への買い替えも選択肢としてご提案できます。今の車に乗り続ける場合の費用と比べてご説明しますので、試乗だけでもお気軽にどうぞ。下取り査定も無料です。"},
    {title:"💴 お支払いのお願い",text:name+"、いつもありがとうございます。"+shop+"です。"+fmtDate(j.date)+"の"+((j.menus||[]).join("・")||"作業")+"分 "+yen(tot.total)+" のお支払いがまだのようでした。お手すきのときにご確認いただけますと助かります。行き違いでしたらご容赦ください。"}
   ];
 }
@@ -2804,10 +2841,10 @@ ensureV2();
 var MLIT_RECALL_SEARCH="https://renrakuda.mlit.go.jp/renrakuda/recall-search.html";
 var MLIT_MAKER_LIST="https://renrakuda.mlit.go.jp/renrakuda/recallinfo-004.html";
 var RECALL_MAKERS=[
+  {name:"スズキ",url:"https://www.suzuki.co.jp/recall/check/",note:"当店はスズキ販売代理店。実施の有無の確認方法・検索入口"},
   {name:"トヨタ／レクサス",url:"https://www.toyota.co.jp/recall-search/dc/search",note:"車台番号で対象・実施状況を検索"},
   {name:"日産",url:"https://www.nissan.co.jp/RECALL/search.html",note:"車台番号で対象車両を検索"},
   {name:"ホンダ",url:"http://recallsearch4.honda.co.jp/sqs/r001/R00101.do?fn=link.disp",note:"四輪の対象車両を車台番号で検索"},
-  {name:"スズキ",url:"https://www.suzuki.co.jp/recall/check/",note:"実施の有無の確認方法・検索入口"},
   {name:"ダイハツ",url:"https://www.daihatsu.co.jp/info/recall/search/recall_search.php",note:"未修理のリコール等を車台番号で検索"},
   {name:"マツダ",url:"https://www2.mazda.co.jp/service/recall/",note:"リコール等情報・情報検索"},
   {name:"スバル",url:"https://recall.subaru.co.jp/lqsb/",note:"車台番号で対象車両を検索"},
@@ -2924,7 +2961,7 @@ function renderRecall(){
   });
   $("view-recall").innerHTML=
   "<h1>⚠️ リコール情報・確認記録</h1>"+
-  '<p class="lead">対象かどうかは、車検証の<b>車台番号</b>でメーカー公式検索を確認するのが確実です。結果は下の台帳に残してください。入庫時に未改修なら伝票画面で警告が出ます。</p>'+
+  '<p class="lead">当店は<b>スズキ販売代理店</b>です。スズキ車は下の先頭の公式検索から。対象かどうかは、車検証の<b>車台番号</b>でメーカー公式検索を確認するのが確実です。結果は下の台帳に残してください。入庫時に未改修なら伝票画面で警告が出ます。</p>'+
   '<div class="comment">💬 ひとこと：'+(unrepaired.length?"未改修が "+unrepaired.length+" 台あります。お客さんへ案内して、販売店での無料改修につなげましょう。"
     :stale.length?"しばらく確認していない車が "+stale.length+" 台あります。入庫のついでに車台番号で確認しましょう。"
     :"未改修はありません。新しい入庫のたびに確認を続けましょう。")+"</div>"+
@@ -3056,10 +3093,11 @@ function ensureV3(){
       {id:uid(),sample:true,vehicleId:v0?v0.id:"",customer:v0?v0.customer:"",type:"ブレーキフルード",date:addMonths(t,-20),interval:24,memo:"（見本）車検時に交換"},
       {id:uid(),sample:true,vehicleId:v0?v0.id:"",customer:v0?v0.customer:"",type:"エアコンフィルター",date:addMonths(t,-11),interval:12,memo:"（見本）降灰で汚れやすい"}
     ];
-    state.fitments=[
-      {id:uid(),sample:true,car:"軽自動車（一般例・要確認）",oil:"約3L／5W-30",plug:"要確認",wiper:"要確認",battery:"40B19L等（要確認）",memo:"型式で必ず確認してから発注"},
-      {id:uid(),sample:true,car:"ワゴンR（見本・要確認）",oil:"要確認",plug:"要確認",wiper:"要確認",battery:"要確認",memo:"実車で確認したら書き換える"}
-    ];
+    state.fitments=SUZUKI_MODELS.map(function(m){
+      return {id:uid(),sample:true,car:"スズキ "+m+"（要確認）",oil:"要確認",plug:"要確認",wiper:"要確認",battery:"要確認",memo:"型式・年式で必ず確認してから発注。実車で確認したら書き換える"};
+    }).concat([
+      {id:uid(),sample:true,car:"軽自動車（一般例・要確認）",oil:"約3L／5W-30",plug:"要確認",wiper:"要確認",battery:"40B19L等（要確認）",memo:"型式で必ず確認してから発注"}
+    ]);
     state.equipment=[
       {id:uid(),sample:true,name:"リフト（2柱）",last:addMonths(t,-11),next:addMonths(t,1),memo:"（見本）年1回の点検目安"},
       {id:uid(),sample:true,name:"トルクレンチ",last:addMonths(t,-13),next:addDays(t,-20),memo:"（見本）校正期限の例"},
@@ -3074,7 +3112,7 @@ function ensureV3(){
       {id:uid(),sample:true,date:addDays(t,-5),cat:"光熱費",amount:18600,supplier:"",memo:"（見本）電気代"},
       {id:uid(),sample:true,date:addDays(t,-9),cat:"工具・設備",amount:9800,supplier:"",memo:"（見本）トルクレンチ"}
     ];
-    state.diary=[{id:uid(),sample:true,date:t,text:"（見本）朝、部品商から納期遅れの連絡。鈴木さんのパッドは明日午前着。",handover:"明日：佐藤さんの車検入庫、代車ミラを洗車しておく"}];
+    state.diary=[{id:uid(),sample:true,date:t,text:"（見本）朝、部品商から納期遅れの連絡。鈴木さんのパッドは明日午前着。",handover:"明日：佐藤さんの車検入庫、代車アルトを洗車しておく"}];
     state.wasteLogs=[
       {id:uid(),sample:true,date:addDays(t,-4),type:"廃油",qty:"ドラム缶 1本",collector:"〇〇回収業者"},
       {id:uid(),sample:true,date:addDays(t,-12),type:"廃タイヤ",qty:"12本",collector:"△△タイヤ"}
@@ -3518,7 +3556,7 @@ function renderDiag(){
   var fits=state.fitments.filter(function(f){return !fq||(f.car+f.oil+f.plug+f.wiper+f.battery+f.memo).toLowerCase().indexOf(fq)>=0});
   $("view-diag").innerHTML=
   "<h1>🩺 故障診断メモ・部品適合</h1>"+
-  '<p class="lead">症状から原因候補と対処を検索。OBDコードの目安と、車種別の適合メモ（工場内データベース）もここに。</p>'+
+  '<p class="lead">症状から原因候補と対処を検索。OBDコードの目安と、<b>スズキ車中心</b>の車種別適合メモ（工場内データベース）もここに。適合値は型式・年式で変わるため「要確認」のままにせず実車で確認して書き換えてください。</p>'+
   '<input type="search" placeholder="🔍 症状・OBDコード（例：P0300）・キーワードで探す" value="'+esc(diagSearch)+
   '" oninput="diagSearch=this.value;renderDiag()" style="font-size:18px">'+
   '<h2>🔧 症状 → 原因候補 → 対処</h2><div class="grid g2">'+
@@ -3545,7 +3583,7 @@ function renderDiag(){
       '<button class="btn small danger" style="margin-top:8px" onclick="deleteFitment(\''+f.id+'\')">消す</button></div>';
   }).join(""):'<div class="empty">適合メモがありません。下から足せます。</div>')+"</div>"+
   '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 適合メモを足す・書き換える</h3><div class="grid g3">'+
-  '<div><label class="f">車種・型式</label><input type="text" id="fitCar" placeholder="例：ワゴンR DBA-MH34S"></div>'+
+  '<div><label class="f">車種・型式</label><input type="text" id="fitCar" list="carList2" placeholder="例：スズキ ワゴンR DBA-MH34S"><datalist id="carList2">'+CAR_SUGGEST.map(function(c){return '<option value="スズキ '+c+'">'}).join("")+'</datalist></div>'+
   '<div><label class="f">オイル量・粘度</label><input type="text" id="fitOil" placeholder="例：2.9L／5W-30"></div>'+
   '<div><label class="f">プラグ</label><input type="text" id="fitPlug" placeholder="型番"></div>'+
   '<div><label class="f">ワイパーサイズ</label><input type="text" id="fitWiper" placeholder="例：運転席 450／助手席 400"></div>'+
@@ -3723,7 +3761,7 @@ function renderInsurance(){
       (a.memo?"<br>📝 "+esc(a.memo):"")+'</div><button class="btn small danger" style="margin-top:8px" onclick="deleteAppraisal(\''+a.id+'\')">消す</button></div>';
   }).join("")+"</div>":'<div class="empty">査定メモはまだありません。</div>')+
   '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 査定メモを足す（車両状態チェック付き）</h3><div class="grid g4">'+
-  '<div><label class="f">車名</label><input type="text" id="apCar" placeholder="例：ワゴンR"></div>'+
+  '<div><label class="f">車名</label><input type="text" id="apCar" list="carList3" placeholder="例：ワゴンR"><datalist id="carList3">'+CAR_SUGGEST.map(function(c){return '<option value="'+c+'">'}).join("")+'</datalist></div>'+
   '<div><label class="f">お客さん</label><input type="text" id="apCustomer"></div>'+
   '<div><label class="f">年式</label><input type="number" id="apYear" placeholder="例：2018"></div>'+
   '<div><label class="f">走行距離（km）</label><input type="number" id="apMileage"></div>'+
@@ -3870,7 +3908,7 @@ function addDiary(){
 }
 function deleteDiary(id){snapshot();state.diary=state.diary.filter(function(x){return x.id!==id});save();renderAll();toast("消しました",true);}
 function printEmergencyCard(){
-  var cats=["レッカー・保険","車検・登録","ディーラー"];
+  var cats=["スズキ販売店","レッカー・保険","車検・登録","ディーラー"];
   var list=(state.contacts||[]).filter(function(c){return cats.indexOf(c.cat)>=0});
   $("printPaper").innerHTML="<h2 style='letter-spacing:.1em'>緊急連絡先カード</h2>"+
     "<p><b>"+esc(state.settings.shop)+"</b>"+(state.settings.shopTel?"　TEL "+esc(state.settings.shopTel):"")+
@@ -4312,6 +4350,10 @@ function renderGlobalSearch(){
     .slice(0,3).forEach(function(f){out.push(["🧩 適合",f.car,"diag",null]);});
   (state.contacts||[]).filter(function(c){return hit(c.name+" "+c.tel+" "+c.when)})
     .slice(0,4).forEach(function(c){out.push(["☎️ 連絡先",c.name+" "+(c.tel||""),"contacts",null]);});
+  (state.newCarQuotes||[]).filter(function(q){return hit(q.customer+" "+q.model+" "+q.status)})
+    .slice(0,4).forEach(function(q){out.push(["🚙 新車見積",q.customer+" ／ スズキ "+q.model+"（"+q.status+"）","suzuki",null]);});
+  (state.testDrives||[]).filter(function(x){return hit(x.customer+" "+x.model)})
+    .slice(0,3).forEach(function(x){out.push(["🛣 試乗予約",x.customer+" ／ スズキ "+x.model+" "+(x.date||""),"suzuki",null]);});
   (state.localEvents||[]).filter(function(e){return hit(e.title+" "+e.area+" "+e.place)})
     .slice(0,3).forEach(function(e){out.push(["🎪 イベント",e.title+"（"+fmtDate(e.date)+"）","events",null]);});
   el.innerHTML=out.length?'<div class="mini-list">'+out.map(function(r){
@@ -4879,6 +4921,10 @@ function bulkText(v){
       (bulkEventTitle?"「"+bulkEventTitle+"」の時期が近づいてきました。":"地域のイベントの時期が近づいてきました。")+
       area+"周辺は混雑が予想されます。お出かけ前に、タイヤ・オイル・バッテリーの点検はいかがですか。短時間で終わりますので、お気軽にご予約ください。";
   }
+  if(bulkKind==="freecheck"){
+    return name+"、いつもありがとうございます。"+shop+"（スズキ販売代理店）です。\n"+
+      (v.car||"お車")+"の愛車無料点検を実施しています。タイヤ・バッテリー・ブレーキ・灯火類を短時間で確認します。ご希望の日をお知らせください。代車もご用意できます。";
+  }
   if(bulkKind==="thanks"){
     return name+"、いつもありがとうございます。"+shop+"です。\n"+
       (v.car||"お車")+"の調子はいかがですか。気になる音や違和感があれば、小さなことでもお気軽にご相談ください。今後ともよろしくお願いいたします。";
@@ -4901,7 +4947,7 @@ function bulkHtml(){
         ["全部"].concat(AREAS).map(function(a){return '<option'+(a===bulkArea?" selected":"")+">"+a+"</option>"}).join("")+"</select></div>"
       :'<div><label class="f">車検満了月</label><select onchange="bulkMonth=parseInt(this.value,10);renderEstimate()">'+monthOpts+"</select></div>")+
     '<div><label class="f">案内の種類</label><select onchange="bulkKind=this.value;renderEstimate()">'+
-      [["shaken","🚗 車検のご案内"],["season","🌸 季節の点検案内"],["event","🎪 イベント前の点検案内"],["thanks","💌 お礼・近況うかがい"]]
+      [["shaken","🚗 車検のご案内"],["freecheck","🆓 愛車無料点検のご案内"],["season","🌸 季節の点検案内"],["event","🎪 イベント前の点検案内"],["thanks","💌 お礼・近況うかがい"]]
       .map(function(k){return '<option value="'+k[0]+'"'+(k[0]===bulkKind?" selected":"")+">"+k[1]+"</option>"}).join("")+"</select></div>"+
     (bulkKind==="event"?'<div><label class="f">イベント名</label><input type="text" value="'+esc(bulkEventTitle)+
       '" placeholder="例：川内川花火大会" onchange="bulkEventTitle=this.value;renderEstimate()"></div>':"")+
@@ -5547,6 +5593,7 @@ function tradeText(c){
   var v=c.v, name=v.customer.replace(/（見本）$/,"");
   return name+"、いつもありがとうございます。"+state.settings.shop+"です。\n"+
     (v.car||"お車")+"は"+c.reasons.join("、")+"となってきました。今の車に乗り続ける場合は、車検と今後の修理費を見込んだご提案もできますし、買い替えも選択肢の一つです。"+
+    "当店はスズキ販売代理店ですので、候補として"+suzukiSuggestFor(v.car)+"などもご提案できます。試乗と下取り査定は無料です。"+
     "無理におすすめするものではありませんが、車検の時期に合わせて一度ご相談いただければ、両方の費用を比べてご説明いたします。";
 }
 function tradeHtml(){
@@ -5763,6 +5810,343 @@ renderHelp=function(){
     "</ul></div>"+backupGuideHtml());
 };
 ensureV4();
+</script>
+
+<script>
+/* ================= スズキ販売代理店（新車販売） ================= */
+var QUOTE_STATUSES=["商談中","見積提示","成約","納車済み","見送り"];
+function ensureSuzuki(){
+  ["newCarQuotes","testDrives","deliveryMemos"].forEach(function(k){
+    if(!Array.isArray(state[k]))state[k]=[];
+  });
+  if(!state.settings)state.settings=emptyState().settings;
+  if(!state.contacts)state.contacts=seedContacts();
+  if(!state.settings.suzukiContactsSeeded){
+    state.settings.suzukiContactsSeeded=true;
+    state.contacts=state.contacts.filter(function(c){
+      return !(c.name==="スズキ自販鹿児島"&&!c.tel);
+    });
+    var add=seedSuzukiContacts().filter(function(nc){
+      return !state.contacts.some(function(c){
+        return c.name===nc.name||(nc.tel&&c.tel===nc.tel);
+      });
+    });
+    state.contacts=add.concat(state.contacts);
+  }
+  (state.contacts||[]).forEach(function(c){
+    if(c.suzuki&&String(c.name||"").indexOf("川内")>=0&&!c.tel&&!c.addr){
+      c.hours="要確認"; c.holiday="要確認"; c.newYear="要確認";
+      c.closed=[]; c.nth=[]; c.nthSkipMonths=[];
+    }
+  });
+  if(!state.settings.suzukiFitmentsSeeded){
+    state.settings.suzukiFitmentsSeeded=true;
+    if(Array.isArray(state.fitments)){
+      SUZUKI_MODELS.forEach(function(m){
+        var exists=state.fitments.some(function(f){return String(f.car||"").indexOf(m)>=0});
+        if(!exists)state.fitments.push({id:uid(),sample:hasSample(),car:"スズキ "+m+"（要確認）",
+          oil:"要確認",plug:"要確認",wiper:"要確認",battery:"要確認",
+          memo:"型式・年式で必ず確認してから発注。実車で確認したら書き換える"});
+      });
+    }
+  }
+  if(hasSample()&&!state.settings.suzukiSalesSeeded){
+    state.settings.suzukiSalesSeeded=true;
+    var t=todayStr();
+    if(!state.newCarQuotes.length)state.newCarQuotes=[{id:uid(),sample:true,date:t,
+      customer:"佐藤さん（見本）",phone:"090-0000-2222",model:"スペーシア",grade:"（見本）グレード要確認",
+      color:"",bodyPrice:0,options:0,fees:0,tradeIn:0,discount:0,status:"商談中",
+      deliveryMemo:"納期は販売店に確認（見本）",memo:"ワゴンRからの買い替え相談。金額は販売店見積で確認して入力"}];
+    if(!state.testDrives.length)state.testDrives=[{id:uid(),sample:true,date:addDays(t,2),time:"10:30",
+      customer:"田中さん（見本）",phone:"090-0000-5555",model:"ハスラー",status:"予約",memo:"（見本）試乗車の手配を販売店に確認"}];
+    if(!state.deliveryMemos.length)state.deliveryMemos=[{id:uid(),sample:true,date:addDays(t,30),
+      customer:"佐藤さん（見本）",model:"スペーシア",status:"未確認",memo:"（見本）納期目安を販売店に確認して書き換える"}];
+  }
+}
+function suzukiSuggestFor(car){
+  car=String(car||"");
+  if(/キャリイ|軽トラ/.test(car))return "スーパーキャリイ／キャリイ";
+  if(/エブリイ|ハイゼット|軽バン/.test(car))return "エブリイワゴン／エブリイ（eエブリイも）";
+  if(/ジムニー/.test(car))return "ジムニー／ジムニーシエラ／ジムニーノマド";
+  if(/ワゴンR|ムーヴ|タント|N-BOX|スペーシア/.test(car))return "スペーシア／ワゴンRスマイル";
+  if(/アルト|ミラ|ハスラー/.test(car))return "ハスラー／アルト／アルトラパン";
+  if(/ソリオ|フリード|セレナ|ランディ/.test(car))return "ソリオ／ランディ";
+  if(/スイフト|アクア|フィット|ノート/.test(car))return "スイフト／フロンクス";
+  if(/クロスビー|ジムニーシエラ/.test(car))return "クロスビー／eビターラ";
+  return "スペーシア／ハスラー／ソリオ";
+}
+function quoteTotal(q){
+  return num(q.bodyPrice)+num(q.options)+num(q.fees)-num(q.tradeIn)-num(q.discount);
+}
+function suzukiHomeHtml(){
+  var quotes=(state.newCarQuotes||[]).filter(function(q){return q.status==="商談中"||q.status==="見積提示"});
+  var drives=(state.testDrives||[]).filter(function(x){return x.status==="予約"&&x.date>=todayStr()})
+    .sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+  var stores=(state.contacts||[]).filter(function(c){return c.suzuki});
+  return '<div class="card" style="margin:12px 0;border-color:var(--blue)">'+
+    '<div class="row between"><b class="big">🚙 スズキ販売代理店</b>'+
+    '<span class="row"><button class="btn small primary" onclick="go(\'suzuki\')">新車販売メモ</button>'+
+    '<button class="btn small" onclick="contactCat=\'スズキ販売店\';renderContacts();go(\'contacts\')">☎️ スズキ販売店（'+stores.length+'件）</button></span></div>'+
+    '<p class="small" style="font-weight:800;margin:8px 0 0">商談中・見積提示 '+quotes.length+'件'+
+    (drives.length?' ／ 次の試乗：'+fmtDate(drives[0].date)+" "+esc(drives[0].time||"")+" "+esc(drives[0].customer)+"（"+esc(drives[0].model)+"）":" ／ 試乗予約はまだありません")+
+    '<br><span class="muted">新車見積・試乗予約・納期メモ・下取り査定・買い替え提案・愛車無料点検案内は「🚙 スズキ新車販売」へ。</span></p></div>';
+}
+function modelSelect(id,sel){
+  return '<select id="'+id+'">'+suzukiModelOptions(sel||"スペーシア")+'</select>';
+}
+function renderSuzuki(){
+  ensureSuzuki();
+  var quotes=state.newCarQuotes.slice().sort(function(a,b){return a.date<b.date?1:-1});
+  var drives=state.testDrives.slice().sort(function(a,b){return (a.date+(a.time||""))<(b.date+(b.time||""))?-1:1});
+  var deliveries=state.deliveryMemos.slice().sort(function(a,b){return (a.date||"9999")<(b.date||"9999")?-1:1});
+  var tradeIns=(state.appraisals||[]).filter(function(a){return a.kind==="下取り"});
+  var candidates=(typeof tradeCandidates==="function")?tradeCandidates():[];
+  var shop=state.settings.shop;
+  var freeText="いつもありがとうございます。"+shop+"（スズキ販売代理店）です。\n"+
+    "愛車無料点検を実施しています。タイヤ・バッテリー・ブレーキ・灯火類などを短時間で確認します。"+
+    "気になる音や違和感があれば、あわせてご相談ください。ご希望の日をお知らせください。代車もご用意できます。";
+  $("view-suzuki").innerHTML=
+  "<h1>🚙 スズキ新車販売</h1>"+
+  '<p class="lead">当店は<b>スズキ販売代理店</b>です。新車見積メモ・試乗予約・納期メモ・下取り査定・買い替え提案・愛車無料点検案内をここで管理します。価格・納期は販売店の正式見積で確認してから入力してください（勝手な金額は入れていません）。</p>'+
+  '<div class="row" style="margin-bottom:12px">'+
+  '<button class="btn" onclick="contactCat=\'スズキ販売店\';renderContacts();go(\'contacts\')">☎️ スズキ販売店の連絡先</button>'+
+  '<button class="btn" onclick="go(\'recall\')">⚠️ スズキのリコール確認</button>'+
+  '<button class="btn orange" onclick="printSuzukiSales()">🖨️ 新車販売メモを印刷</button></div>'+
+  '<div class="grid g4">'+
+  '<div class="stat"><div class="n">'+quotes.filter(function(q){return q.status==="商談中"||q.status==="見積提示"}).length+'</div><div class="l">商談中・見積提示</div></div>'+
+  '<div class="stat"><div class="n">'+drives.filter(function(x){return x.status==="予約"&&x.date>=todayStr()}).length+'</div><div class="l">今後の試乗予約</div></div>'+
+  '<div class="stat"><div class="n">'+deliveries.filter(function(x){return x.status!=="納車済み"}).length+'</div><div class="l">納期メモ（未納車）</div></div>'+
+  '<div class="stat"><div class="n">'+candidates.length+'</div><div class="l">買い替え提案の候補</div></div></div>'+
+
+  '<h2>🧾 新車見積メモ</h2>'+
+  (quotes.length?'<div class="grid g2">'+quotes.map(function(q){
+    return '<div class="card"><div class="row between"><b class="big">'+esc(q.customer)+
+      (q.sample?' <span class="sample-tag">見本</span>':"")+'</b><span class="pill '+
+      (q.status==="成約"?"green":q.status==="見送り"?"gray":"orange")+'">'+esc(q.status)+"</span></div>"+
+      '<div style="font-weight:900">🚙 スズキ '+esc(q.model)+(q.grade?" ／ "+esc(q.grade):"")+(q.color?" ／ "+esc(q.color):"")+"</div>"+
+      '<div class="small" style="font-weight:800">'+fmtDateY(q.date)+(q.phone?" ／ ☎ "+esc(q.phone):"")+
+      "<br>車両本体 "+yen(q.bodyPrice)+" ＋ オプション "+yen(q.options)+" ＋ 諸費用 "+yen(q.fees)+
+      " − 下取り "+yen(q.tradeIn)+" − 値引き "+yen(q.discount)+
+      '<br><span class="big">支払総額の目安 '+yen(quoteTotal(q))+"</span>"+
+      (q.deliveryMemo?"<br>📦 納期："+esc(q.deliveryMemo):"")+
+      (q.memo?"<br>📝 "+esc(q.memo):"")+"</div>"+
+      '<div class="chips" style="margin-top:8px">'+QUOTE_STATUSES.map(function(st){
+        return '<button class="chip'+(q.status===st?" on":"")+'" onclick="setQuoteStatus(\''+q.id+"','"+st+'\')">'+st+"</button>";
+      }).join("")+"</div>"+
+      '<div class="row"><button class="btn small" onclick="printQuoteMemo(\''+q.id+'\')">🖨️ 見積メモを印刷</button>'+
+      '<button class="btn small danger" onclick="deleteSuzukiItem(\'newCarQuotes\',\''+q.id+'\')">消す</button></div></div>';
+  }).join("")+"</div>":'<div class="empty">新車見積メモはまだありません。下から足せます。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 新車見積メモを足す</h3><div class="grid g3">'+
+  '<div><label class="f">お客さん</label><input type="text" id="nqCustomer" placeholder="例：山田さん"></div>'+
+  '<div><label class="f">電話</label><input type="tel" id="nqPhone"></div>'+
+  '<div><label class="f">車種（スズキ）</label>'+modelSelect("nqModel")+"</div>"+
+  '<div><label class="f">グレード</label><input type="text" id="nqGrade" placeholder="販売店見積どおりに"></div>'+
+  '<div><label class="f">色</label><input type="text" id="nqColor"></div>'+
+  '<div><label class="f">状態</label><select id="nqStatus">'+QUOTE_STATUSES.map(function(st){return "<option>"+st+"</option>"}).join("")+"</select></div>"+
+  '<div><label class="f">車両本体価格（円）</label><input type="number" id="nqBody" min="0" placeholder="正式見積で確認"></div>'+
+  '<div><label class="f">オプション（円）</label><input type="number" id="nqOptions" min="0"></div>'+
+  '<div><label class="f">諸費用（円）</label><input type="number" id="nqFees" min="0"></div>'+
+  '<div><label class="f">下取り額（円）</label><input type="number" id="nqTrade" min="0"></div>'+
+  '<div><label class="f">値引き（円）</label><input type="number" id="nqDiscount" min="0"></div>'+
+  '<div><label class="f">納期メモ</label><input type="text" id="nqDelivery" placeholder="例：販売店確認中／◯月下旬目安"></div></div>'+
+  '<label class="f">メモ（希望条件・競合・次回連絡日など）</label><input type="text" id="nqMemo">'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addNewCarQuote()">見積メモを足す</button></div>'+
+
+  '<h2>🛣 試乗予約</h2>'+
+  (drives.length?'<div class="grid g2">'+drives.map(function(x){
+    var d=daysUntil(x.date);
+    return '<div class="card"><div class="row between"><b class="big">'+esc(x.customer)+
+      (x.sample?' <span class="sample-tag">見本</span>':"")+'</b><span class="pill '+
+      (x.status==="予約"?"orange":x.status==="済み"?"green":"gray")+'">'+esc(x.status)+"</span></div>"+
+      '<div style="font-weight:900">🛣 スズキ '+esc(x.model)+" ／ "+fmtDateY(x.date)+" "+esc(x.time||"")+
+      (d!==null&&x.status==="予約"?"（"+(d<0?(-d)+"日前":d===0?"今日":"あと"+d+"日")+"）":"")+"</div>"+
+      '<div class="small" style="font-weight:800">'+(x.phone?"☎ "+esc(x.phone):"")+(x.memo?"<br>📝 "+esc(x.memo):"")+"</div>"+
+      '<div class="row" style="margin-top:8px">'+
+      ["予約","済み","キャンセル"].map(function(st){
+        return '<button class="btn small'+(x.status===st?" primary":"")+'" onclick="setSuzukiStatus(\'testDrives\',\''+x.id+"','"+st+'\')">'+st+"</button>";
+      }).join("")+
+      '<button class="btn small danger" onclick="deleteSuzukiItem(\'testDrives\',\''+x.id+'\')">消す</button></div></div>';
+  }).join("")+"</div>":'<div class="empty">試乗予約はまだありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 試乗予約を足す</h3><div class="grid g3">'+
+  '<div><label class="f">日付</label><input type="date" id="tdDate" value="'+todayStr()+'"></div>'+
+  '<div><label class="f">時刻</label><input type="time" id="tdTime" value="10:30"></div>'+
+  '<div><label class="f">車種（スズキ）</label>'+modelSelect("tdModel","ハスラー")+"</div>"+
+  '<div><label class="f">お客さん</label><input type="text" id="tdCustomer"></div>'+
+  '<div><label class="f">電話</label><input type="tel" id="tdPhone"></div>'+
+  '<div><label class="f">メモ（試乗車の手配先など）</label><input type="text" id="tdMemo" placeholder="例：スズキアリーナ◯◯に確認"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addTestDrive()">試乗予約を足す</button></div>'+
+
+  '<h2>📦 納期メモ</h2>'+
+  (deliveries.length?'<div class="grid g2">'+deliveries.map(function(x){
+    var d=daysUntil(x.date);
+    return '<div class="card"><div class="row between"><b class="big">'+esc(x.customer)+
+      (x.sample?' <span class="sample-tag">見本</span>':"")+'</b><span class="pill '+
+      (x.status==="納車済み"?"green":x.status==="確定"?"blue":"yellow")+'">'+esc(x.status)+"</span></div>"+
+      '<div style="font-weight:900">🚙 スズキ '+esc(x.model)+" ／ 納車目安 "+(x.date?fmtDateY(x.date):"未定")+
+      (d!==null&&x.status!=="納車済み"?"（"+(d<0?(-d)+"日経過":d===0?"今日":"あと"+d+"日")+"）":"")+"</div>"+
+      (x.memo?'<div class="small" style="font-weight:800">📝 '+esc(x.memo)+"</div>":"")+
+      '<div class="row" style="margin-top:8px">'+
+      ["未確認","確定","納車済み"].map(function(st){
+        return '<button class="btn small'+(x.status===st?" primary":"")+'" onclick="setSuzukiStatus(\'deliveryMemos\',\''+x.id+"','"+st+'\')">'+st+"</button>";
+      }).join("")+
+      '<button class="btn small danger" onclick="deleteSuzukiItem(\'deliveryMemos\',\''+x.id+'\')">消す</button></div></div>';
+  }).join("")+"</div>":'<div class="empty">納期メモはまだありません。</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 納期メモを足す</h3><div class="grid g3">'+
+  '<div><label class="f">お客さん</label><input type="text" id="dlCustomer"></div>'+
+  '<div><label class="f">車種（スズキ）</label>'+modelSelect("dlModel")+"</div>"+
+  '<div><label class="f">納車目安日</label><input type="date" id="dlDate"></div>'+
+  '<div><label class="f">状態</label><select id="dlStatus"><option>未確認</option><option>確定</option><option>納車済み</option></select></div>'+
+  '<div><label class="f">メモ</label><input type="text" id="dlMemo" placeholder="例：販売店から◯日連絡予定"></div></div>'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addDeliveryMemo()">納期メモを足す</button></div>'+
+
+  '<h2>🔄 下取り査定</h2>'+
+  (tradeIns.length?'<div class="grid g2">'+tradeIns.map(function(a){
+    return '<div class="card"><b class="big">'+esc(a.car)+(a.sample?' <span class="sample-tag">見本</span>':"")+"</b>"+
+      '<div class="small" style="font-weight:800">'+esc(a.customer||"")+" ／ "+esc(a.year||"")+"年式 ／ "+esc(a.mileage||"")+" km<br>"+
+      "状態："+esc(a.condition||"")+"<br>下取り査定額："+(a.price?yen(a.price):"—")+
+      (a.memo?"<br>📝 "+esc(a.memo):"")+'</div>'+
+      '<button class="btn small danger" style="margin-top:8px" onclick="deleteAppraisal(\''+a.id+'\')">消す</button></div>';
+  }).join("")+"</div>":'<div class="empty">下取り査定メモはまだありません。（「保険・中古車」の査定メモとも共有されます）</div>')+
+  '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">➕ 下取り査定を足す</h3><div class="grid g3">'+
+  '<div><label class="f">今の車</label><input type="text" id="tiCar" list="carList4" placeholder="例：ワゴンR"><datalist id="carList4">'+
+    CAR_SUGGEST.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+"</datalist></div>"+
+  '<div><label class="f">お客さん</label><input type="text" id="tiCustomer"></div>'+
+  '<div><label class="f">年式</label><input type="number" id="tiYear" placeholder="例：2018"></div>'+
+  '<div><label class="f">走行距離（km）</label><input type="number" id="tiMileage"></div>'+
+  '<div><label class="f">下取り査定額（円）</label><input type="number" id="tiPrice" min="0"></div>'+
+  '<div><label class="f">買い替え希望車種</label>'+modelSelect("tiWant")+"</div>"+
+  '<div><label class="f">外装</label><select id="tiExt"><option>○ 良好</option><option>△ 小傷あり</option><option>× へこみ・錆あり</option></select></div>'+
+  '<div><label class="f">内装</label><select id="tiInt"><option>○ きれい</option><option>△ 使用感あり</option><option>× 汚れ・破れあり</option></div>'+
+  '<div><label class="f">機関・足回り</label><select id="tiMech"><option>○ 異常なし</option><option>△ 要点検</option><option>× 修理必要</option></select></div></div>'+
+  '<label class="f">メモ（修復歴・車検残りなど）</label><input type="text" id="tiMemo">'+
+  '<button class="btn primary" style="margin-top:12px" onclick="addTradeIn()">下取り査定を足す</button></div>'+
+
+  '<h2>💡 スズキ車への買い替え提案</h2>'+
+  '<p class="muted" style="font-weight:800">年式・走行距離・整備費・車検時期から候補を自動で拾い、今の車に合うスズキ車を提案します。詳しい提案文は「🛞 タイヤ・寿命」の買い替え提案メモにも出ます。</p>'+
+  (candidates.length?'<div class="grid g2">'+candidates.map(function(c,i){
+    var v=c.v;
+    return '<div class="card"><b>'+esc(v.customer)+'</b> <span class="muted">'+esc(v.car||"")+
+      (v.plate?" ／ "+esc(v.plate):"")+'</span> <span class="pill '+(c.score>=6?"red":"orange")+'">提案度 '+c.score+"</span>"+
+      '<div class="small" style="font-weight:800;margin-top:4px">'+
+      c.reasons.map(function(r){return '<span class="pill yellow" style="margin:2px 3px 2px 0">'+esc(r)+"</span>"}).join("")+"</div>"+
+      '<div style="font-weight:900;margin-top:6px">🚙 候補：スズキ '+esc(suzukiSuggestFor(v.car))+"</div>"+
+      '<textarea id="suzuki-trade-'+i+'" style="margin-top:8px;min-height:120px">'+esc(tradeText(c))+"</textarea>"+
+      '<div class="row" style="margin-top:8px"><button class="btn small primary" onclick="copyTextEl(\'suzuki-trade-'+i+'\')">📋 提案文をコピー</button>'+
+      (v.phone?'<a class="btn small" style="text-decoration:none;display:inline-flex;align-items:center" href="sms:'+esc(v.phone.replace(/-/g,""))+'">💬 SMSを開く</a>':"")+
+      "</div></div>";
+  }).join("")+"</div>":'<div class="empty">いま買い替え提案の候補はありません。年式・走行距離を台帳に入れると拾えるようになります。</div>')+
+
+  '<h2>🆓 愛車無料点検の案内テンプレート</h2>'+
+  '<div class="card"><textarea id="freeCheckText" style="min-height:130px">'+esc(freeText)+"</textarea>"+
+  '<div class="row" style="margin-top:8px"><button class="btn primary" onclick="copyTextEl(\'freeCheckText\')">📋 案内文をコピー</button>'+
+  '<button class="btn" onclick="estTab=\'bulk\';bulkKind=\'freecheck\';renderEstimate();go(\'estimate\')">📣 地区別に一斉案内する</button>'+
+  '<button class="btn" onclick="printFreeCheck()">🖨️ 案内チラシを印刷</button></div>'+
+  '<p class="muted small" style="font-weight:800">宛名入りの文は「🧾 見積・連絡」の連絡文テンプレートにも入っています。</p></div>';
+}
+function addNewCarQuote(){
+  var customer=$("nqCustomer").value.trim();
+  if(!customer){toast("お客さんの名前を入れてください",false);$("nqCustomer").focus();return;}
+  snapshot();
+  state.newCarQuotes.unshift({id:uid(),date:todayStr(),customer:customer,phone:$("nqPhone").value.trim(),
+    model:$("nqModel").value,grade:$("nqGrade").value.trim(),color:$("nqColor").value.trim(),
+    bodyPrice:num($("nqBody").value),options:num($("nqOptions").value),fees:num($("nqFees").value),
+    tradeIn:num($("nqTrade").value),discount:num($("nqDiscount").value),status:$("nqStatus").value,
+    deliveryMemo:$("nqDelivery").value.trim(),memo:$("nqMemo").value.trim()});
+  save(); renderAll(); toast("新車見積メモを足しました",true);
+}
+function addTestDrive(){
+  var customer=$("tdCustomer").value.trim();
+  if(!customer){toast("お客さんの名前を入れてください",false);$("tdCustomer").focus();return;}
+  snapshot();
+  state.testDrives.unshift({id:uid(),date:$("tdDate").value||todayStr(),time:$("tdTime").value,
+    customer:customer,phone:$("tdPhone").value.trim(),model:$("tdModel").value,status:"予約",
+    memo:$("tdMemo").value.trim()});
+  save(); renderAll(); toast("試乗予約を足しました",true);
+}
+function addDeliveryMemo(){
+  var customer=$("dlCustomer").value.trim();
+  if(!customer){toast("お客さんの名前を入れてください",false);$("dlCustomer").focus();return;}
+  snapshot();
+  state.deliveryMemos.unshift({id:uid(),date:$("dlDate").value,customer:customer,
+    model:$("dlModel").value,status:$("dlStatus").value,memo:$("dlMemo").value.trim()});
+  save(); renderAll(); toast("納期メモを足しました",true);
+}
+function addTradeIn(){
+  var car=$("tiCar").value.trim();
+  if(!car){toast("今の車を入れてください",false);$("tiCar").focus();return;}
+  snapshot();
+  state.appraisals.unshift({id:uid(),kind:"下取り",date:todayStr(),car:car,
+    customer:$("tiCustomer").value.trim(),year:$("tiYear").value,mileage:$("tiMileage").value,
+    price:num($("tiPrice").value),
+    condition:"外装 "+$("tiExt").value+" ／ 内装 "+$("tiInt").value+" ／ 機関 "+$("tiMech").value,
+    memo:("買い替え希望：スズキ "+$("tiWant").value+($("tiMemo").value.trim()?" ／ "+$("tiMemo").value.trim():""))});
+  save(); renderAll(); toast("下取り査定を足しました",true);
+}
+function setQuoteStatus(id,st){ setSuzukiStatus("newCarQuotes",id,st); }
+function setSuzukiStatus(key,id,st){
+  var x=(state[key]||[]).filter(function(y){return y.id===id})[0]; if(!x)return;
+  snapshot(); x.status=st; save(); renderAll(); toast("状態を「"+st+"」にしました",true);
+}
+function deleteSuzukiItem(key,id){
+  snapshot(); state[key]=state[key].filter(function(x){return x.id!==id});
+  save(); renderAll(); toast("消しました",true);
+}
+function printQuoteMemo(id){
+  var q=state.newCarQuotes.filter(function(x){return x.id===id})[0]; if(!q)return;
+  openPrint("<h2>新車見積メモ</h2><p>"+esc(q.customer)+" 様　スズキ "+esc(q.model)+
+    (q.grade?" ／ "+esc(q.grade):"")+(q.color?" ／ "+esc(q.color):"")+"　状態："+esc(q.status)+"</p>"+
+    "<table><tr><th>項目</th><th class='r'>金額</th></tr>"+
+    "<tr><td>車両本体価格</td><td class='r'>"+yen(q.bodyPrice)+"</td></tr>"+
+    "<tr><td>オプション</td><td class='r'>"+yen(q.options)+"</td></tr>"+
+    "<tr><td>諸費用</td><td class='r'>"+yen(q.fees)+"</td></tr>"+
+    "<tr><td>下取り額</td><td class='r'>−"+yen(q.tradeIn)+"</td></tr>"+
+    "<tr><td>値引き</td><td class='r'>−"+yen(q.discount)+"</td></tr>"+
+    "<tr><td><b>支払総額の目安</b></td><td class='r'><b>"+yen(quoteTotal(q))+"</b></td></tr></table>"+
+    (q.deliveryMemo?"<p>納期："+esc(q.deliveryMemo)+"</p>":"")+
+    (q.memo?"<p>メモ："+esc(q.memo)+"</p>":"")+
+    "<p>※正式な見積書は販売店発行のものをご確認ください。</p>",false);
+}
+function printSuzukiSales(){
+  ensureSuzuki();
+  var quotes=state.newCarQuotes, drives=state.testDrives, deliveries=state.deliveryMemos;
+  var tradeIns=(state.appraisals||[]).filter(function(a){return a.kind==="下取り"});
+  openPrint("<h2>スズキ新車販売メモ</h2><p>"+fmtDateY(todayStr())+" 時点。価格・納期は販売店の正式見積で確認してください。</p>"+
+    "<h3>新車見積メモ（"+quotes.length+"件）</h3>"+
+    (quotes.length?"<table><tr><th>お客さん</th><th>車種</th><th>状態</th><th class='r'>支払総額の目安</th><th>納期メモ</th></tr>"+
+      quotes.map(function(q){return "<tr><td><b>"+esc(q.customer)+"</b>"+(q.phone?"<br>"+esc(q.phone):"")+
+        "</td><td>スズキ "+esc(q.model)+(q.grade?"<br>"+esc(q.grade):"")+"</td><td>"+esc(q.status)+
+        "</td><td class='r'>"+yen(quoteTotal(q))+"</td><td>"+esc(q.deliveryMemo||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>")+
+    "<h3>試乗予約（"+drives.length+"件）</h3>"+
+    (drives.length?"<table><tr><th>日時</th><th>お客さん</th><th>車種</th><th>状態</th><th>メモ</th></tr>"+
+      drives.map(function(x){return "<tr><td>"+(x.date?fmtDateY(x.date):"")+" "+esc(x.time||"")+
+        "</td><td><b>"+esc(x.customer)+"</b>"+(x.phone?"<br>"+esc(x.phone):"")+"</td><td>スズキ "+esc(x.model)+
+        "</td><td>"+esc(x.status)+"</td><td>"+esc(x.memo||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>")+
+    "<h3>納期メモ（"+deliveries.length+"件）</h3>"+
+    (deliveries.length?"<table><tr><th>納車目安</th><th>お客さん</th><th>車種</th><th>状態</th><th>メモ</th></tr>"+
+      deliveries.map(function(x){return "<tr><td>"+(x.date?fmtDateY(x.date):"未定")+
+        "</td><td><b>"+esc(x.customer)+"</b></td><td>スズキ "+esc(x.model)+
+        "</td><td>"+esc(x.status)+"</td><td>"+esc(x.memo||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>")+
+    "<h3>下取り査定（"+tradeIns.length+"件）</h3>"+
+    (tradeIns.length?"<table><tr><th>今の車</th><th>お客さん</th><th>年式・走行</th><th class='r'>査定額</th><th>メモ</th></tr>"+
+      tradeIns.map(function(a){return "<tr><td><b>"+esc(a.car)+"</b></td><td>"+esc(a.customer||"")+
+        "</td><td>"+esc(a.year||"")+"年式 ／ "+esc(a.mileage||"")+" km</td><td class='r'>"+(a.price?yen(a.price):"—")+
+        "</td><td>"+esc(a.memo||"")+"</td></tr>"}).join("")+"</table>"
+      :"<p>なし</p>"),true);
+}
+function printFreeCheck(){
+  openPrint("<h2>愛車無料点検のご案内</h2>"+
+    "<p style='font-size:18px'>いつもありがとうございます。"+esc(state.settings.shop)+"（スズキ販売代理店）です。</p>"+
+    "<p style='font-size:18px'>愛車無料点検を実施しています。タイヤ・バッテリー・ブレーキ・灯火類などを短時間で確認します。"+
+    "気になる音や違和感があれば、あわせてご相談ください。</p>"+
+    "<table><tr><th>点検項目</th><th>確認したら✓</th></tr>"+
+    ["タイヤの残溝・空気圧","バッテリー","ブレーキパッド残量","灯火類・ワイパー","エンジンオイル・冷却水","下回りの漏れ・損傷"]
+    .map(function(x){return "<tr><td>"+x+"</td>"+checkCell()+"</tr>"}).join("")+"</table>"+
+    "<p>ご希望の日をお知らせください。代車もご用意できます。"+
+    (state.settings.shopTel?"<br>お電話："+esc(state.settings.shopTel):"")+"</p>",false);
+}
 </script>
 
 <script>
@@ -6027,6 +6411,7 @@ var PRINT_MAP={
   calendar:["カレンダーを印刷",function(){printMonthCalendar()}],
   loaner:["代車一覧を印刷",function(){printLoanerList()}],
   estimate:["見積書を印刷",function(){printEstimateDoc()}],
+  suzuki:["新車販売メモを印刷",function(){printSuzukiSales()}],
   sales:["未収リストを印刷",function(){printUnpaidList()}],
   biz:["月次レポートを印刷",function(){printMonthlyReport()}],
   shop:["緊急連絡先カードを印刷",function(){printEmergencyCard()}],
@@ -6052,6 +6437,7 @@ function printCurrentView(){
 function renderAll(){
   ensureV3();
   ensureV4();
+  ensureSuzuki();
   if(!state.contacts)state.contacts=seedContacts();
   var d=new Date();
   $("todayLabel").textContent=fmtDateY(todayStr());
@@ -6060,7 +6446,7 @@ function renderAll(){
   renderInspection(); renderRecall(); renderParts(); renderLoaner(); renderCalendar();
   renderEstimate(); renderSales(); renderKnowledge();
   renderBoard(); renderCheck(); renderCare(); renderDiag();
-  renderBiz(); renderInsurance(); renderShop(); renderEvents();
+  renderBiz(); renderInsurance(); renderShop(); renderEvents(); renderSuzuki();
   renderContacts(); renderHelp();
   tickClock();
   renderNav();
